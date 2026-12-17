@@ -2601,7 +2601,7 @@ select this device in the <code>requestDevice</code> dialog.
         major,
         minor,
         pathLossVs1m: txPowerAt1m - rssi});
-  });
+  }
 </pre>
 
 The format of iBeacon advertisements was derived from <a
