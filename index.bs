@@ -6264,7 +6264,9 @@ with data for a descriptor read operation by sending the following message:
 <pre highlight="cddl" class="cddl" data-cddl-module="remote-cddl,local-cddl">
 BluetoothEvent = (
   bluetooth.RequestDevicePromptUpdated //
-  bluetooth.GattConnectionAttempted
+  bluetooth.GattConnectionAttempted //
+  bluetooth.CharacteristicEventGenerated //
+  bluetooth.DescriptorEventGenerated
 )
 </pre>
 
