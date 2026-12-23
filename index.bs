@@ -5714,6 +5714,7 @@ The [=remote end steps=] with command parameters |params| are:
 1. If |simulatedDeviceInstance|.{{[[gatt]]}}.{{[[automatedGATTConnectionResponse]]}} is `"expected"`,
     set |simulatedDeviceInstance|.{{[[gatt]]}}.{{[[automatedGATTConnectionResponse]]}} to |params|[{^bluetooth.SimulateGattConnectionResponseParameters/"code"^}].
 1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
+1. Return [=success=] with data `null`.
 
 </div>
 
@@ -5770,6 +5771,7 @@ The [=remote end steps=] with command parameters |params| are:
       respond to a GATT connection attempt.
     </div>
 1. Otherwise, <a>clean up the disconnected device</a> |simulatedDeviceInstance|.
+1. Return [=success=] with data `null`.
 
 </div>
 
