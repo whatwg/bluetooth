@@ -2926,7 +2926,7 @@ To <dfn>query the Bluetooth cache</dfn> in a {{BluetoothDevice}} instance
 1. Let |entries| be the sequence of known-present cache entries matching the
     description.
 1. Let |context| be |deviceObj|.{{BluetoothDevice/[[context]]}}.
-1. Let |result| be a new sequence.
+1. Let |result| be an empty [=/list=].
 1. For each |entry| in |entries|:
     1. If |entry| has no associated
         <code>Promise&lt;BluetoothGATT*></code> instance in
@@ -2942,8 +2942,12 @@ To <dfn>query the Bluetooth cache</dfn> in a {{BluetoothDevice}} instance
         instance associated with |entry| in
         |context|.{{Bluetooth/[[attributeInstanceMap]]}}.
 1. [=Queue a global task=] on the [=Bluetooth task source=] given |global| to
-    [=resolve=] |promise| with the result of [=getting a promise to wait for all=]
-    with |result| and |deviceObj|'s [=relevant realm=].
+    run the following steps:
+    1. Let |successSteps| be the following steps, given |attributes|:
+        1. [=Resolve=] |promise| with |attributes|.
+    1. Let |failureSteps| be the following steps, given |reason|:
+        1. [=Reject=] |promise| with |reason|.
+    1. [=Wait for all=] with |result|, given |successSteps| and |failureSteps|.
 
 </div>
 
@@ -3263,7 +3267,7 @@ around a {{Promise}} <var>promise</var>, the UA MUST:
 1. If <code><var>gattServer</var>.connected</code> is `true`, add
     <var>promise</var> to
     <code><var>gattServer</var>.{{BluetoothRemoteGATTServer/[[activeAlgorithms]]}}</code>.
-1. <a>React</a> to <var>promise</var>:
+1. Return the result of [=promise/reacting=] to <var>promise</var>:
     * If |promise| was fulfilled with value |result|, then:
           1. If <var>promise</var> is in
               <code><var>gattServer</var>.{{BluetoothRemoteGATTServer/[[activeAlgorithms]]}}</code>,
