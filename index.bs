@@ -2071,7 +2071,7 @@ navigator.permissions.<a idl for="Permissions" lt="query()">query</a>({name: "bl
 
   // Bluetooth is blocked, listen for change in PermissionStatus.
   status.onchange = () => {
-    if (this.state !== 'denied') checkAvailability();
+    if (status.state !== 'denied') checkAvailability();
   };
 });
 </pre>
