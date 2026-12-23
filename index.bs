@@ -2942,8 +2942,8 @@ To <dfn>query the Bluetooth cache</dfn> in a {{BluetoothDevice}} instance
         instance associated with |entry| in
         |context|.{{Bluetooth/[[attributeInstanceMap]]}}.
 1. [=Queue a global task=] on the [=Bluetooth task source=] given |global| to
-    [=resolve=] |promise| with the result of [=waiting for all=] elements of
-    |result|.
+    [=resolve=] |promise| with the result of [=getting a promise to wait for all=]
+    with |result| and |deviceObj|'s [=relevant realm=].
 
 </div>
 
@@ -3014,12 +3014,11 @@ the UA MUST perform the following steps:
     * if the <var>single</var> flag is set, are the first of these.
 
     Let <var>promise</var> be the result.
-1. <a>Upon fulfillment</a> of <var>promise</var> with |result|, run the
-    following steps:
-    * If |result| is empty, throw a {{NotFoundError}}.
-    * Otherwise, if the <var>single</var> flag is set, returns the first (only)
-        element of |result|.
-    * Otherwise, return |result|.
+1. Return the result of [=promise/reacting=] to <var>promise</var>:
+    * If <var>promise</var> was fulfilled with |result|, then:
+        1. If |result| is empty, throw a {{NotFoundError}}.
+        1. If the <var>single</var> flag is set, return the first element of |result|.
+        1. Return |result|.
 
 </div>
 
