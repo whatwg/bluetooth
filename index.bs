@@ -246,6 +246,10 @@ a website would use code like the following:
     chosenHeartRateService = service;
     return Promise.all([
       service.<a idl for="BluetoothRemoteGATTService" lt="getCharacteristic()">getCharacteristic</a>(<a idl lt="body_sensor_location">'body_sensor_location'</a>)
+        .catch(error => {
+          if (error.name === "NotFoundError") return null;
+          throw error;
+        })
         .then(handleBodySensorLocationCharacteristic),
       service.<a idl for="BluetoothRemoteGATTService" lt="getCharacteristic()">getCharacteristic</a>(<a idl lt="heart_rate_measurement">'heart_rate_measurement'</a>)
         .then(handleHeartRateMeasurementCharacteristic),
