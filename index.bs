@@ -6235,8 +6235,8 @@ bluetooth.SimulateDescriptorResponseParameters = {
             by |params|[{^bluetooth.SimulateDescriptorResponseParameters/"data"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
     1. If |params|[{^bluetooth.SimulateDescriptorResponseParameters/"type"^}] is {^bluetooth.SimulateDescriptorResponseParameters/type/"write"^}, run the following steps:
-        1. If |characteristic|.{{[[automatedDescriptorWriteResponse]]}} is `expected`,
-            set |characteristic|.{{[[automatedDescriptorWriteResponse]]}} to |params|[{^bluetooth.SimulateDescriptorResponseParameters/"code"^}].
+        1. If |descriptor|.{{[[automatedDescriptorWriteResponse]]}} is `expected`,
+            set |descriptor|.{{[[automatedDescriptorWriteResponse]]}} to |params|[{^bluetooth.SimulateDescriptorResponseParameters/"code"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
     1. Otherwise, return [=error=] with [=error code=] [=invalid argument=].
 
