@@ -3658,7 +3658,7 @@ The <code><dfn method for="BluetoothRemoteGATTCharacteristic">readValue()</dfn>
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated characteristic event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], |gatt|.{{BluetoothRemoteGATTServer/device}},
             |characteristic|, and `read`.
         1. Set [=this=].{{[[automatedCharacteristicReadResponse]]}} to `"expected"`,
             and wait for it to change.
@@ -3733,7 +3733,7 @@ the UA MUST perform the following steps:
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated characteristic event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], |gatt|.{{BluetoothRemoteGATTServer/device}},
             |characteristic|, `write`, and |bytes|.
         1. Set [=this=].{{[[automatedCharacteristicWriteResponse]]}} to `"expected"`,
             and wait for it to change.
@@ -3873,7 +3873,7 @@ notifications.
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated characteristic event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], |gatt|.{{BluetoothRemoteGATTServer/device}},
             |characteristic|, and `subscribe-to-notifications`.
         1. Set [=this=].{{[[automatedCharacteristicSubscribeToNotificationsResponse]]}} to `"expected"`,
             and wait for it to change.
@@ -3935,6 +3935,7 @@ The <code><dfn method for="BluetoothRemoteGATTCharacteristic">
 stopNotifications()</dfn></code> method, when invoked, MUST return <a>a new
 promise</a> <var>promise</var> and run the following steps <a>in parallel</a>:
 
+1. Let |global| be [=this=]'s [=relevant global object=].
 1. Let |characteristic| be <code>this.{{[[representedCharacteristic]]}}</code>.
 1. If |characteristic| is `null`, return <a>a promise rejected with</a> an
     {{InvalidStateError}} and abort these steps.
@@ -3948,7 +3949,7 @@ promise</a> <var>promise</var> and run the following steps <a>in parallel</a>:
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated characteristic event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTCharacteristic/service}}.{{BluetoothRemoteGATTService/device}},
             |characteristic|, and `unsubscribe-from-notifications`.
         1. Set [=this=].{{[[automatedCharacteristicUnsubscribeFromNotificationsResponse]]}} to `"expected"`,
             and wait for it to change.
@@ -4185,7 +4186,7 @@ readValue()</dfn></code> method, when invoked, MUST run the following steps:
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated descriptor event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], |gatt|.{{BluetoothRemoteGATTServer/device}},
             |descriptor|, and `read`.
         1. Set [=this=].{{[[automatedDescriptorReadResponse]]}} to `"expected"`,
             and wait for it to change.
@@ -4254,7 +4255,7 @@ following steps:
             [=reject=] |promise| with a "{{InvalidStateError}}" {{DOMException}} and abort
             these steps.
         1. [=Trigger a simulated descriptor event=] given |global|'s
-            [=Window/navigable=], [=this=].{{BluetoothRemoteGATTServer/device}},
+            [=Window/navigable=], |gatt|.{{BluetoothRemoteGATTServer/device}},
             |descriptor|, `write`, and |bytes|.
         1. Set [=this=].{{[[automatedDescriptorWriteResponse]]}} to `"expected"`,
             and wait for it to change.
