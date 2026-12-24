@@ -3936,8 +3936,11 @@ stopNotifications()</dfn></code> method, when invoked, MUST return <a>a new
 promise</a> <var>promise</var> and run the following steps <a>in parallel</a>:
 
 1. Let |characteristic| be <code>this.{{[[representedCharacteristic]]}}</code>.
-1. If |characteristic| is `null`, return <a>a promise rejected with</a> an
-    {{InvalidStateError}} and abort these steps.
+1. If |characteristic| is `null`:
+    1. [=Queue a global task=] on the [=Bluetooth task source=] given [=this=]'s
+        [=relevant global object=] to [=reject=] |promise| with an
+        "{{InvalidStateError}}" {{DOMException}}.
+    1. Abort these steps.
 1. If <var>characteristic</var>'s <a>active notification context set</a>
     contains {{Navigator/bluetooth|navigator.bluetooth}}, remove it.
     1. If |global|'s [=Window/navigable=]'s
