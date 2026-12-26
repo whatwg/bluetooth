@@ -5589,7 +5589,11 @@ The [=remote end steps=] with command parameters |params| are:
 1. Let |simulatedBluetoothDevice| be a new [=simulated Bluetooth device=].
 1. Set |simulatedBluetoothDevice|'s name to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"name"^}].
 1. Set |simulatedBluetoothDevice|'s address to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"address"^}].
-1. Set |simulatedBluetoothDevice|'s <a>manufacturer specific data</a> to the output of [=forgiving-base64 decode=] performed on |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"manufacturerData"^}].
+1. Set |simulatedBluetoothDevice|'s <a>manufacturer specific data</a> to the data represented by
+    |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"manufacturerData"^}],
+    using each entry's {^bluetooth.BluetoothManufacturerData/key^} as the company identifier code
+    and the result of [=forgiving-base64 decode=] applied to that entry's
+    {^bluetooth.BluetoothManufacturerData/data^} as the corresponding data.
 1. Set |simulatedBluetoothDevice|'s <a>service UUIDs</a> to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"knownServiceUuids"^}].
 1. Set |deviceMapping|[|deviceAddress|] to |simulatedBluetoothDevice|.
 1. Return [=success=] with data `null`.
