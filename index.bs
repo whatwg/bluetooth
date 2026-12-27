@@ -1490,10 +1490,10 @@ steps:
     <pre highlight="js">
     {
       name: "bluetooth",
-      filters: <var>uuidFilters</var>
+      filters: <var>uuidFilters</var>,
       optionalServices: <var>optionalServiceUUIDs</var>,
-      optionalManufacturerData: <var>optionalManufacturerData</var>
-      acceptAllDevices: <var>filters</var> !== null,
+      optionalManufacturerData: <var>optionalManufacturerData</var>,
+      acceptAllDevices: <var>filters</var> === null,
     }
     </pre>
 1. Let |state| be |descriptor|'s <a>permission state</a>.
