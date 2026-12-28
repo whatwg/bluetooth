@@ -5,9 +5,9 @@
   <title>Testing Web Bluetooth</title>
   <meta content="CG-DRAFT" name="w3c-status">
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
-  <meta content="Bikeshed version cfb78d9c0, updated Tue Jun 2 16:21:00 2026 -0700" name="generator">
+  <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://webbluetoothcg.github.io/web-bluetooth/tests" rel="canonical">
-  <meta content="2e451c162f6a3f2277f86104223de4630710506e" name="revision">
+  <meta content="52d4a1e630fd014080e225e605c0bad95e61f4c6" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -365,14 +365,17 @@ figure.table figcaption:not(.no-marker)::before {
     height: auto;
     max-height: 500px;
     overflow: auto;
+    margin: 0;
     padding: 0.5em 0.75em;
     font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
     background: var(--dfnpanel-bg);
     color: var(--dfnpanel-text);
     border: outset 0.2em;
     white-space: normal; /* in case it's moved into a pre */
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
-.dfn-panel:not(.on) { display: none; }
 .dfn-panel * { margin: 0; padding: 0; text-indent: 0; }
 .dfn-panel > b { display: block; }
 .dfn-panel a { color: var(--dfnpanel-text); }
@@ -392,6 +395,9 @@ figure.table figcaption:not(.no-marker)::before {
 .dfn-panel.activated {
     display: inline-block;
     position: fixed;
+    position-area: none;
+    top: auto;
+    right: auto;
     left: 8px;
     bottom: 2em;
     margin: 0 auto;
@@ -448,7 +454,8 @@ figure.table figcaption:not(.no-marker)::before {
     opacity: 1;
 }
 
-.dfn-paneled[role="button"] { cursor: help; }
+.dfn-paneled { cursor: help; }
+.dfn-paneled > .dfn-panelbutton { all: unset; }
 
 .highlighted {
     animation: target-fade 3s;
@@ -582,150 +589,81 @@ a.self-link::before            { content: "¶"; }
 .heading > a.self-link::before { content: "§"; }
 dfn > a.self-link::before      { content: "#"; }
 </style>
-<style>/* Boilerplate: style-syntax-highlighting */
-code.highlight { padding: .1em; border-radius: .3em; }
-pre.highlight, pre > code.highlight { display: block; padding: 1em; margin: .5em 0; overflow: auto; border-radius: 0; }
+<style>/* Boilerplate: style-syntax-theme-monokai */
+/* Reference: VS Code Monokai (MIT; Monokai by Wimer Hazenberg) — https://github.com/microsoft/vscode/blob/main/extensions/theme-monokai/themes/monokai-color-theme.json */
+:root {
+  --syntax-background: light-dark(#ffffff, #272822);
+  --syntax-foreground: light-dark(#272822, #f8f8f2);
+  --syntax-comment: light-dark(#75715e, #75715e);
+  --syntax-keyword: light-dark(#c6004f, #f92672);
+  --syntax-operator: light-dark(#c6004f, #f92672);
+  --syntax-string: light-dark(#8a7b00, #e6db74);
+  --syntax-constant: light-dark(#7040b0, #ae81ff);
+  --syntax-function: light-dark(#668900, #a6e22e);
+  --syntax-type: light-dark(#007f87, #66d9ef);
+  --syntax-variable: light-dark(#272822, #f8f8f2);
+  --syntax-property: light-dark(#668900, #a6e22e);
+  --syntax-tag: light-dark(#c6004f, #f92672);
+  --syntax-selector: light-dark(#668900, #a6e22e);
+  --syntax-inserted: light-dark(#8a7b00, #e6db74);
+  --syntax-deleted: light-dark(#c6004f, #f92672);
 
-.highlight:not(.idl) { background: rgba(0, 0, 0, .03); }
-c-[a] { color: #990055 } /* Keyword.Declaration */
-c-[b] { color: #990055 } /* Keyword.Type */
-c-[c] { color: #708090 } /* Comment */
-c-[d] { color: #708090 } /* Comment.Multiline */
-c-[e] { color: #0077aa } /* Name.Attribute */
-c-[f] { color: #669900 } /* Name.Tag */
-c-[g] { color: #222222 } /* Name.Variable */
-c-[k] { color: #990055 } /* Keyword */
-c-[l] { color: #000000 } /* Literal */
-c-[m] { color: #000000 } /* Literal.Number */
-c-[n] { color: #0077aa } /* Name */
-c-[o] { color: #999999 } /* Operator */
-c-[p] { color: #999999 } /* Punctuation */
-c-[s] { color: #a67f59 } /* Literal.String */
-c-[t] { color: #a67f59 } /* Literal.String.Single */
-c-[u] { color: #a67f59 } /* Literal.String.Double */
-c-[cp] { color: #708090 } /* Comment.Preproc */
-c-[c1] { color: #708090 } /* Comment.Single */
-c-[cs] { color: #708090 } /* Comment.Special */
-c-[kc] { color: #990055 } /* Keyword.Constant */
-c-[kn] { color: #990055 } /* Keyword.Namespace */
-c-[kp] { color: #990055 } /* Keyword.Pseudo */
-c-[kr] { color: #990055 } /* Keyword.Reserved */
-c-[ld] { color: #000000 } /* Literal.Date */
-c-[nc] { color: #0077aa } /* Name.Class */
-c-[no] { color: #0077aa } /* Name.Constant */
-c-[nd] { color: #0077aa } /* Name.Decorator */
-c-[ni] { color: #0077aa } /* Name.Entity */
-c-[ne] { color: #0077aa } /* Name.Exception */
-c-[nf] { color: #0077aa } /* Name.Function */
-c-[nl] { color: #0077aa } /* Name.Label */
-c-[nn] { color: #0077aa } /* Name.Namespace */
-c-[py] { color: #0077aa } /* Name.Property */
-c-[ow] { color: #999999 } /* Operator.Word */
-c-[mb] { color: #000000 } /* Literal.Number.Bin */
-c-[mf] { color: #000000 } /* Literal.Number.Float */
-c-[mh] { color: #000000 } /* Literal.Number.Hex */
-c-[mi] { color: #000000 } /* Literal.Number.Integer */
-c-[mo] { color: #000000 } /* Literal.Number.Oct */
-c-[sb] { color: #a67f59 } /* Literal.String.Backtick */
-c-[sc] { color: #a67f59 } /* Literal.String.Char */
-c-[sd] { color: #a67f59 } /* Literal.String.Doc */
-c-[se] { color: #a67f59 } /* Literal.String.Escape */
-c-[sh] { color: #a67f59 } /* Literal.String.Heredoc */
-c-[si] { color: #a67f59 } /* Literal.String.Interpol */
-c-[sx] { color: #a67f59 } /* Literal.String.Other */
-c-[sr] { color: #a67f59 } /* Literal.String.Regex */
-c-[ss] { color: #a67f59 } /* Literal.String.Symbol */
-c-[vc] { color: #0077aa } /* Name.Variable.Class */
-c-[vg] { color: #0077aa } /* Name.Variable.Global */
-c-[vi] { color: #0077aa } /* Name.Variable.Instance */
-c-[il] { color: #000000 } /* Literal.Number.Integer.Long */
-
-@media (prefers-color-scheme: dark) {
-    .highlight:not(.idl) { background: rgba(255, 255, 255, .05); }
-
-    c-[a] { color: #d33682 } /* Keyword.Declaration */
-    c-[b] { color: #d33682 } /* Keyword.Type */
-    c-[c] { color: #2aa198 } /* Comment */
-    c-[d] { color: #2aa198 } /* Comment.Multiline */
-    c-[e] { color: #268bd2 } /* Name.Attribute */
-    c-[f] { color: #b58900 } /* Name.Tag */
-    c-[g] { color: #cb4b16 } /* Name.Variable */
-    c-[k] { color: #d33682 } /* Keyword */
-    c-[l] { color: #657b83 } /* Literal */
-    c-[m] { color: #657b83 } /* Literal.Number */
-    c-[n] { color: #268bd2 } /* Name */
-    c-[o] { color: #657b83 } /* Operator */
-    c-[p] { color: #657b83 } /* Punctuation */
-    c-[s] { color: #6c71c4 } /* Literal.String */
-    c-[t] { color: #6c71c4 } /* Literal.String.Single */
-    c-[u] { color: #6c71c4 } /* Literal.String.Double */
-    c-[ch] { color: #2aa198 } /* Comment.Hashbang */
-    c-[cp] { color: #2aa198 } /* Comment.Preproc */
-    c-[cpf] { color: #2aa198 } /* Comment.PreprocFile */
-    c-[c1] { color: #2aa198 } /* Comment.Single */
-    c-[cs] { color: #2aa198 } /* Comment.Special */
-    c-[kc] { color: #d33682 } /* Keyword.Constant */
-    c-[kn] { color: #d33682 } /* Keyword.Namespace */
-    c-[kp] { color: #d33682 } /* Keyword.Pseudo */
-    c-[kr] { color: #d33682 } /* Keyword.Reserved */
-    c-[ld] { color: #657b83 } /* Literal.Date */
-    c-[nc] { color: #268bd2 } /* Name.Class */
-    c-[no] { color: #268bd2 } /* Name.Constant */
-    c-[nd] { color: #268bd2 } /* Name.Decorator */
-    c-[ni] { color: #268bd2 } /* Name.Entity */
-    c-[ne] { color: #268bd2 } /* Name.Exception */
-    c-[nf] { color: #268bd2 } /* Name.Function */
-    c-[nl] { color: #268bd2 } /* Name.Label */
-    c-[nn] { color: #268bd2 } /* Name.Namespace */
-    c-[py] { color: #268bd2 } /* Name.Property */
-    c-[ow] { color: #657b83 } /* Operator.Word */
-    c-[mb] { color: #657b83 } /* Literal.Number.Bin */
-    c-[mf] { color: #657b83 } /* Literal.Number.Float */
-    c-[mh] { color: #657b83 } /* Literal.Number.Hex */
-    c-[mi] { color: #657b83 } /* Literal.Number.Integer */
-    c-[mo] { color: #657b83 } /* Literal.Number.Oct */
-    c-[sa] { color: #6c71c4 } /* Literal.String.Affix */
-    c-[sb] { color: #6c71c4 } /* Literal.String.Backtick */
-    c-[sc] { color: #6c71c4 } /* Literal.String.Char */
-    c-[dl] { color: #6c71c4 } /* Literal.String.Delimiter */
-    c-[sd] { color: #6c71c4 } /* Literal.String.Doc */
-    c-[se] { color: #6c71c4 } /* Literal.String.Escape */
-    c-[sh] { color: #6c71c4 } /* Literal.String.Heredoc */
-    c-[si] { color: #6c71c4 } /* Literal.String.Interpol */
-    c-[sx] { color: #6c71c4 } /* Literal.String.Other */
-    c-[sr] { color: #6c71c4 } /* Literal.String.Regex */
-    c-[ss] { color: #6c71c4 } /* Literal.String.Symbol */
-    c-[fm] { color: #268bd2 } /* Name.Function.Magic */
-    c-[vc] { color: #cb4b16 } /* Name.Variable.Class */
-    c-[vg] { color: #cb4b16 } /* Name.Variable.Global */
-    c-[vi] { color: #cb4b16 } /* Name.Variable.Instance */
-    c-[vm] { color: #cb4b16 } /* Name.Variable.Magic */
-    c-[il] { color: #657b83 } /* Literal.Number.Integer.Long */
+  color-scheme: light dark;
 }
 
-@media print {
-    /* Darken colors for print that would otherwise print too faintly */
-    c-[c]  { color: #555555 } /* Comment */
-    c-[d]  { color: #555555 } /* Comment.Multiline */
-    c-[cp] { color: #555555 } /* Comment.Preproc */
-    c-[c1] { color: #555555 } /* Comment.Single */
-    c-[cs] { color: #555555 } /* Comment.Special */
-    c-[o]  { color: #222222 } /* Operator */
-    c-[p]  { color: #222222 } /* Punctuation */
-    c-[ow] { color: #222222 } /* Operator.Word */
-    c-[s]  { color: #664400 } /* Literal.String */
-    c-[t]  { color: #664400 } /* Literal.String.Single */
-    c-[u]  { color: #664400 } /* Literal.String.Double */
-    c-[sb] { color: #664400 } /* Literal.String.Backtick */
-    c-[sc] { color: #664400 } /* Literal.String.Char */
-    c-[sd] { color: #664400 } /* Literal.String.Doc */
-    c-[se] { color: #664400 } /* Literal.String.Escape */
-    c-[sh] { color: #664400 } /* Literal.String.Heredoc */
-    c-[si] { color: #664400 } /* Literal.String.Interpol */
-    c-[sx] { color: #664400 } /* Literal.String.Other */
-    c-[sr] { color: #664400 } /* Literal.String.Regex */
-    c-[ss] { color: #664400 } /* Literal.String.Symbol */
+pre[highlight], pre.highlight {
+  background-color: var(--syntax-background);
+  color: var(--syntax-foreground);
 }
+
+::highlight(comment),
+::highlight(quote) { color: var(--syntax-comment); }
+
+::highlight(keyword),
+::highlight(storage),
+::highlight(at-rule),
+::highlight(doctype),
+::highlight(important),
+::highlight(section) { color: var(--syntax-keyword); }
+
+::highlight(operator),
+::highlight(punctuation) { color: var(--syntax-operator); }
+
+::highlight(string),
+::highlight(regexp),
+::highlight(attribute-value),
+::highlight(link),
+::highlight(raw) { color: var(--syntax-string); }
+
+::highlight(numeric),
+::highlight(boolean),
+::highlight(constant),
+::highlight(symbol),
+::highlight(character-entity),
+::highlight(anchor),
+::highlight(entity) { color: var(--syntax-constant); }
+
+::highlight(function),
+::highlight(decorator),
+::highlight(animation) { color: var(--syntax-function); }
+
+::highlight(type),
+::highlight(support) { color: var(--syntax-type); }
+
+::highlight(variable),
+::highlight(interpolation) { color: var(--syntax-variable); }
+
+::highlight(property),
+::highlight(key),
+::highlight(attribute-name) { color: var(--syntax-property); }
+
+::highlight(tag) { color: var(--syntax-tag); }
+
+::highlight(selector) { color: var(--syntax-selector); }
+
+::highlight(inserted) { color: var(--syntax-inserted); }
+
+::highlight(deleted) { color: var(--syntax-deleted); }
 </style>
  <body class="h-entry">
   <div class="head">
@@ -735,7 +673,7 @@ c-[il] { color: #000000 } /* Literal.Number.Integer.Long */
 </p>
    <h1 class="no-ref p-name" id="title">Testing Web Bluetooth</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#CG-DRAFT">Draft Community Group Report</a>,
-    <time class="dt-updated" datetime="2026-06-03">3 June 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-28">28 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -743,7 +681,7 @@ c-[il] { color: #000000 } /* Literal.Number.Integer.Long */
       <dt>This version:
       <dd><a class="u-url" href="https://webbluetoothcg.github.io/web-bluetooth/tests">https://webbluetoothcg.github.io/web-bluetooth/tests</a>
       <dt>Issue Tracking:
-      <dd><a href="https://github.com/WebBluetoothCG/web-bluetooth/issues/">GitHub</a>
+      <dd><a href="https://github.com/whatwg/bluetooth/issues/">GitHub</a>
       <dd><a href="#issues-index">Inline In Spec</a>
       <dt class="editor">Editor:
       <dd class="editor h-card p-author vcard"><a class="fn p-name u-url url" href="https://github.com/WebBluetoothCG/web-bluetooth/graphs/contributors">See contributors on GitHub</a>
@@ -786,7 +724,7 @@ This specification does not yet reflect the consensus of the Web Bluetooth
 CG. It is presented by the Chromium developers in the hope that other
 implementers will find it useful. It may be withdrawn if they don’t.
 </strong></p>
-   <div class="issue" id="issue-4d7cfd5e"><a class="self-link" href="#issue-4d7cfd5e"></a>
+   <div class="issue" id="issue-9a525073"><a class="self-link" href="#issue-9a525073"></a>
 This document is out of date.  It is a snapshot of the testing API as of
 late 2015.  A
 <a href="https://docs.google.com/document/d/1Nhv_oVDCodd1pEH_jj9k8gF4rPGb_84VYaZ9IG8M_WY">
@@ -858,30 +796,30 @@ test device to behave as the test needs.</p>
 and in <a href="https://code.google.com/p/chromium/codesearch/#chromium/src/third_party/WebKit/LayoutTests/bluetooth/">Chromium’s
 repository</a>.</p>
    <h2 class="heading settled" data-level="2" id="security-and-privacy"><span class="secno">2. </span><span class="content">Security considerations</span><a class="self-link" href="#security-and-privacy"></a></h2>
-   <p class="issue" id="issue-965b39bd"><a class="self-link" href="#issue-965b39bd"></a> See <a href="#privacy">§ 3 Privacy considerations</a> section. <a href="https://github.com/WebBluetoothCG/web-bluetooth/issues/575">[Issue #575]</a></p>
+   <p class="issue" id="issue-88dc333e"><a class="self-link" href="#issue-88dc333e"></a> See <a href="#privacy">§ 3 Privacy considerations</a> section. <a href="https://github.com/whatwg/bluetooth/issues/575">[Issue #575]</a></p>
    <h2 class="heading settled" data-level="3" id="privacy"><span class="secno">3. </span><span class="content">Privacy considerations</span><a class="self-link" href="#privacy"></a></h2>
    <p>These functions MUST NOT be exposed to web content. Only trusted testing
 code may access them.</p>
    <h2 class="heading settled" data-level="4" id="test-interfaces"><span class="secno">4. </span><span class="content">Testing interfaces</span><a class="self-link" href="#test-interfaces"></a></h2>
-<pre class="def highlight idl"><c- b>partial</c-> <c- b>interface</c-> <a class="idl-code" data-link-type="interface" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window"><c- g>Window</c-></a> {
-  <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="#testrunner" id="ref-for-testrunner"><c- n>TestRunner</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="Window" data-dfn-type="attribute" data-export data-readonly data-type="TestRunner" id="dom-window-testrunner"><code><c- g>testRunner</c-></code></dfn>;
-  <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="#eventsender" id="ref-for-eventsender"><c- n>EventSender</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="Window" data-dfn-type="attribute" data-export data-readonly data-type="EventSender" id="dom-window-eventsender"><code><c- g>eventSender</c-></code></dfn>;
+<pre class="def highlight idl" data-language="webidl">partial interface <a class="idl-code" data-link-type="interface" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window">Window</a> {
+  readonly attribute <a data-link-type="idl-name" href="#testrunner" id="ref-for-testrunner">TestRunner</a> <dfn class="dfn-paneled idl-code" data-dfn-for="Window" data-dfn-type="attribute" data-export id="dom-window-testrunner"><code>testRunner</code></dfn>;
+  readonly attribute <a data-link-type="idl-name" href="#eventsender" id="ref-for-eventsender">EventSender</a> <dfn class="dfn-paneled idl-code" data-dfn-for="Window" data-dfn-type="attribute" data-export id="dom-window-eventsender"><code>eventSender</code></dfn>;
 };
 </pre>
    <h2 class="heading settled" data-level="5" id="test-runner"><span class="secno">5. </span><span class="content">testRunner</span><a class="self-link" href="#test-runner"></a></h2>
-<pre class="def highlight idl"><c- b>callback</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="callback" data-export id="callbackdef-bluetoothmanualchoosereventscallback"><code><c- g>BluetoothManualChooserEventsCallback</c-></code></dfn> = <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined"><c- b>undefined</c-></a>(<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#idl-sequence" id="ref-for-idl-sequence"><c- b>sequence</c-></a>&lt;<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString"><c- b>DOMString</c-></a>> <dfn class="dfn-paneled idl-code" data-dfn-for="BluetoothManualChooserEventsCallback" data-dfn-type="argument" data-export id="dom-bluetoothmanualchoosereventscallback-events"><code><c- g>events</c-></code></dfn>);
+<pre class="def highlight idl" data-language="webidl">callback <dfn class="dfn-paneled idl-code" data-dfn-type="callback" data-export id="callbackdef-bluetoothmanualchoosereventscallback"><code>BluetoothManualChooserEventsCallback</code></dfn> = <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined">undefined</a>(<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#idl-sequence" id="ref-for-idl-sequence">sequence</a>&lt;<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString">DOMString</a>> <dfn class="dfn-paneled idl-code" data-dfn-for="BluetoothManualChooserEventsCallback" data-dfn-type="argument" data-export id="dom-bluetoothmanualchoosereventscallback-events"><code>events</code></dfn>);
 
-[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext" id="ref-for-SecureContext"><c- g>SecureContext</c-></a>]
-<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="testrunner"><code><c- g>TestRunner</c-></code></dfn> {
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined①"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmockdataset" id="ref-for-dom-testrunner-setbluetoothmockdataset"><c- g>setBluetoothMockDataSet</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString①"><c- b>DOMString</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/setBluetoothMockDataSet(dataSetName)" data-dfn-type="argument" data-export id="dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"><code><c- g>dataSetName</c-></code></dfn>);
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined②"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmanualchooser" id="ref-for-dom-testrunner-setbluetoothmanualchooser"><c- g>setBluetoothManualChooser</c-></a>();
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined③"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents"><c- g>getBluetoothManualChooserEvents</c-></a>(<a data-link-type="idl-name" href="#callbackdef-bluetoothmanualchoosereventscallback" id="ref-for-callbackdef-bluetoothmanualchoosereventscallback"><c- n>BluetoothManualChooserEventsCallback</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/getBluetoothManualChooserEvents(callback)" data-dfn-type="argument" data-export id="dom-testrunner-getbluetoothmanualchooserevents-callback-callback"><code><c- g>callback</c-></code></dfn>);
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined④"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent"><c- g>sendBluetoothManualChooserEvent</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString②"><c- b>DOMString</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/sendBluetoothManualChooserEvent(event, argument)" data-dfn-type="argument" data-export id="dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"><code><c- g>event</c-></code></dfn>, <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString③"><c- b>DOMString</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/sendBluetoothManualChooserEvent(event, argument)" data-dfn-type="argument" data-export id="dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"><code><c- g>argument</c-></code></dfn>);
+[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed">Exposed</a>=Window, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext" id="ref-for-SecureContext">SecureContext</a>]
+interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="testrunner"><code>TestRunner</code></dfn> {
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined①">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmockdataset" id="ref-for-dom-testrunner-setbluetoothmockdataset">setBluetoothMockDataSet</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString①">DOMString</a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/setBluetoothMockDataSet(dataSetName)" data-dfn-type="argument" data-export id="dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"><code>dataSetName</code></dfn>);
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined②">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmanualchooser" id="ref-for-dom-testrunner-setbluetoothmanualchooser">setBluetoothManualChooser</a>();
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined③">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents">getBluetoothManualChooserEvents</a>(<a data-link-type="idl-name" href="#callbackdef-bluetoothmanualchoosereventscallback" id="ref-for-callbackdef-bluetoothmanualchoosereventscallback">BluetoothManualChooserEventsCallback</a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/getBluetoothManualChooserEvents(callback)" data-dfn-type="argument" data-export id="dom-testrunner-getbluetoothmanualchooserevents-callback-callback"><code>callback</code></dfn>);
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined④">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent">sendBluetoothManualChooserEvent</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString②">DOMString</a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/sendBluetoothManualChooserEvent(event, argument)" data-dfn-type="argument" data-export id="dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"><code>event</code></dfn>, <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString③">DOMString</a> <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner/sendBluetoothManualChooserEvent(event, argument)" data-dfn-type="argument" data-export id="dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"><code>argument</code></dfn>);
 };
 </pre>
    <h3 class="heading settled" data-level="5.1" id="setBluetoothMockDataSet"><span class="secno">5.1. </span><span class="content">setBluetoothMockDataSet</span><a class="self-link" href="#setBluetoothMockDataSet"></a></h3>
    <p>When invoked, <dfn class="dfn-paneled idl-code" data-dfn-for="TestRunner" data-dfn-type="method" data-export id="dom-testrunner-setbluetoothmockdataset"><code>setBluetoothMockDataSet(dataSetName)</code></dfn> MUST replace the
-user prompt used in <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetooth-requestdevice" id="ref-for-dom-bluetooth-requestdevice">requestDevice()</a></code> with one that resolves the
+user prompt used in <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetooth-requestdevice" id="ref-for-dom-bluetooth-requestdevice">requestDevice()</a></code> with one that resolves the
 promise with the first discovered device, or rejects the promise if discovery
 can’t start or times out. Then it must configure the UA’s Bluetooth system to
 respond depending on the <code class="idl"><a data-link-type="idl" href="#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname" id="ref-for-dom-testrunner-setbluetoothmockdataset-datasetname-datasetname">dataSetName</a></code>:</p>
@@ -974,7 +912,7 @@ have succeeded (without changing the value read).</p>
    </dl>
    <h4 class="dfn-paneled heading settled" data-dfn-type="dfn" data-level="5.1.8" data-lt="FailingGATTOperationsDevice" data-noexport id="failinggattoperationsdevice"><span class="secno">5.1.8. </span><span class="content">FailingGATTOperationsDevice</span><a class="self-link" href="#failinggattoperationsdevice" id="ref-for-failinggattoperationsdevice②"></a></h4>
    <p>Let <code><dfn class="dfn-paneled" data-dfn-type="abstract-op" data-export id="abstract-opdef-erroruuid">errorUUID</dfn>(unsigned long id)</code> be the
-<a data-link-type="dfn" href="https://webbluetoothcg.github.io/web-bluetooth/#valid-uuid" id="ref-for-valid-uuid">valid UUID</a> consisting of <code>id.toString(16)</code> left-padded with
+<a data-link-type="dfn" href="https://bluetooth.spec.whatwg.org/#valid-uuid" id="ref-for-valid-uuid">valid UUID</a> consisting of <code>id.toString(16)</code> left-padded with
 <code>"0"</code>s to 8 characters, and then concatenated with
 <code>"-97e5-4cd7-b9f1-f5a427670c59"</code>. (These lower 96 bits were generated
 as a type 4 (random) UUID.)</p>
@@ -987,14 +925,14 @@ with UUIDs <code><a data-link-type="abstract-op" href="#abstract-opdef-erroruuid
 <code><a data-link-type="abstract-op" href="#abstract-opdef-erroruuid" id="ref-for-abstract-opdef-erroruuid②">errorUUID</a>(0x1ff)</code>. When read or written, the characteristic with
 UUID <code><a data-link-type="abstract-op" href="#abstract-opdef-erroruuid" id="ref-for-abstract-opdef-erroruuid③">errorUUID</a>(which)</code> returns an Error Response
 (<a data-link-type="biblio" href="#biblio-bluetooth42" title="BLUETOOTH SPECIFICATION Version 4.2">[BLUETOOTH42]</a> 3.F.3.4.1.1) with an error code of <code>which - 0x100</code>.</p>
-   <h3 class="dfn-paneled heading idl-code settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.2" data-lt="setBluetoothManualChooser()" id="dom-testrunner-setbluetoothmanualchooser"><span class="secno">5.2. </span><span class="content">setBluetoothManualChooser()</span><a class="self-link" href="#dom-testrunner-setbluetoothmanualchooser" id="ref-for-dom-testrunner-setbluetoothmanualchooser②"></a></h3>
+   <h3 class="dfn-paneled heading settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.2" data-lt="setBluetoothManualChooser()" id="dom-testrunner-setbluetoothmanualchooser"><span class="secno">5.2. </span><span class="content">setBluetoothManualChooser()</span><a class="self-link" href="#dom-testrunner-setbluetoothmanualchooser" id="ref-for-dom-testrunner-setbluetoothmanualchooser②"></a></h3>
    <p>When invoked, <code class="idl"><a data-link-type="idl" href="#dom-testrunner-setbluetoothmanualchooser" id="ref-for-dom-testrunner-setbluetoothmanualchooser①">setBluetoothManualChooser()</a></code> MUST replace the user
-prompt used in <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetooth-requestdevice" id="ref-for-dom-bluetooth-requestdevice①">requestDevice()</a></code> with a "<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="manual-chooser">manual chooser</dfn>"
+prompt used in <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetooth-requestdevice" id="ref-for-dom-bluetooth-requestdevice①">requestDevice()</a></code> with a "<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="manual-chooser">manual chooser</dfn>"
 that records events that would otherwise be shown to the user (see
 <code class="idl"><a data-link-type="idl" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents①">getBluetoothManualChooserEvents()</a></code>), and which can simulate user
 interaction with the prompt (see
 <code class="idl"><a data-link-type="idl" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent①">sendBluetoothManualChooserEvent()</a></code>).</p>
-   <h3 class="dfn-paneled heading idl-code settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.3" data-lt="getBluetoothManualChooserEvents(callback)" id="dom-testrunner-getbluetoothmanualchooserevents"><span class="secno">5.3. </span><span class="content">getBluetoothManualChooserEvents(callback)</span><a class="self-link" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents④"></a></h3>
+   <h3 class="dfn-paneled heading settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.3" data-lt="getBluetoothManualChooserEvents(callback)" id="dom-testrunner-getbluetoothmanualchooserevents"><span class="secno">5.3. </span><span class="content">getBluetoothManualChooserEvents(callback)</span><a class="self-link" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents④"></a></h3>
    <p>When invoked, <code class="idl"><a data-link-type="idl" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents②">getBluetoothManualChooserEvents(callback)</a></code> MUST call <code>callback</code> with the
 list of events that have been recorded by the <a data-link-type="dfn" href="#manual-chooser" id="ref-for-manual-chooser">manual chooser</a> since
 <code class="idl"><a data-link-type="idl" href="#dom-testrunner-getbluetoothmanualchooserevents" id="ref-for-dom-testrunner-getbluetoothmanualchooserevents③">getBluetoothManualChooserEvents()</a></code> was last called. Each event is
@@ -1021,19 +959,19 @@ encoded as string, as follows:</p>
     <dt data-md>The Bluetooth adapter attempts to begin scanning for nearby devices, but fails.
     <dd data-md>
      <p><code>"discovery-failed-to-start"</code></p>
-    <dt data-md>A device is added to the user prompt with <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id">id</a></code>
-<var>device-id</var> and <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-name" id="ref-for-dom-bluetoothdevice-name">name</a></code> <var>device-name</var>.
+    <dt data-md>A device is added to the user prompt with <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id">id</a></code>
+<var>device-id</var> and <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-name" id="ref-for-dom-bluetoothdevice-name">name</a></code> <var>device-name</var>.
     <dd data-md>
      <p><code>"add-device(<var>device-name</var>)=<var>device-id</var>"</code></p>
      <p class="note" role="note"><span class="marker">Note:</span> The <var>device-id</var> might not be the device’s MAC address. For
 example, MacOS and iOS generate a random ID when testing against physical
 devices.</p>
-    <dt data-md>The UA discovers that a device with <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id①">id</a></code>
+    <dt data-md>The UA discovers that a device with <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id①">id</a></code>
 <var>device-id</var> is no longer nearby.
     <dd data-md>
      <p><code>"remove-device(<var>device-id</var>)"</code></p>
    </dl>
-   <h3 class="dfn-paneled heading idl-code settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.4" data-lt="sendBluetoothManualChooserEvent(event, argument)" id="dom-testrunner-sendbluetoothmanualchooserevent"><span class="secno">5.4. </span><span class="content">sendBluetoothManualChooserEvent(event, argument)</span><a class="self-link" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent③"></a></h3>
+   <h3 class="dfn-paneled heading settled" data-dfn-for="TestRunner" data-dfn-type="method" data-export data-level="5.4" data-lt="sendBluetoothManualChooserEvent(event, argument)" id="dom-testrunner-sendbluetoothmanualchooserevent"><span class="secno">5.4. </span><span class="content">sendBluetoothManualChooserEvent(event, argument)</span><a class="self-link" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent③"></a></h3>
    <p>When invoked, <code class="idl"><a data-link-type="idl" href="#dom-testrunner-sendbluetoothmanualchooserevent" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent②">sendBluetoothManualChooserEvent(event, argument)</a></code>
 MUST cause the <a data-link-type="dfn" href="#manual-chooser" id="ref-for-manual-chooser①">manual chooser</a> to inform the UA that the user has taken an
 action corresponding to the <code class="idl"><a data-link-type="idl" href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event">event</a></code>:</p>
@@ -1043,15 +981,15 @@ action corresponding to the <code class="idl"><a data-link-type="idl" href="#dom
      <p>The user cancelled the prompt.</p>
     <dt data-md><code>"selected"</code>
     <dd data-md>
-     <p>The user selected the device with an <code class="idl"><a data-link-type="idl" href="https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id②">id</a></code> of <code class="idl"><a data-link-type="idl" href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument">argument</a></code>.</p>
+     <p>The user selected the device with an <code class="idl"><a data-link-type="idl" href="https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id" id="ref-for-dom-bluetoothdevice-id②">id</a></code> of <code class="idl"><a data-link-type="idl" href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument" id="ref-for-dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument">argument</a></code>.</p>
     <dt data-md><code>"rescan"</code>
     <dd data-md>
      <p>The user requested another bluetooth scan.</p>
    </dl>
    <h2 class="heading settled" data-level="6" id="event-sender"><span class="secno">6. </span><span class="content">eventSender</span><a class="self-link" href="#event-sender"></a></h2>
-<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed①"><c- g>Exposed</c-></a>=<c- n>Window</c->, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext" id="ref-for-SecureContext①"><c- g>SecureContext</c-></a>]
-<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="eventsender"><code><c- g>EventSender</c-></code></dfn> {
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined⑤"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-eventsender-keydown" id="ref-for-dom-eventsender-keydown"><c- g>keyDown</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString④"><c- b>DOMString</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="EventSender/keyDown(code)" data-dfn-type="argument" data-export id="dom-eventsender-keydown-code-code"><code><c- g>code</c-></code></dfn>);
+<pre class="def highlight idl" data-language="webidl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed①">Exposed</a>=Window, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext" id="ref-for-SecureContext①">SecureContext</a>]
+interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="eventsender"><code>EventSender</code></dfn> {
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined" id="ref-for-idl-undefined⑤">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-eventsender-keydown" id="ref-for-dom-eventsender-keydown">keyDown</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString④">DOMString</a> <dfn class="dfn-paneled idl-code" data-dfn-for="EventSender/keyDown(code)" data-dfn-type="argument" data-export id="dom-eventsender-keydown-code-code"><code>code</code></dfn>);
 };
 </pre>
    <p><dfn class="dfn-paneled idl-code" data-dfn-for="EventSender" data-dfn-type="method" data-export id="dom-eventsender-keydown"><code>keyDown(code)</code></dfn> must <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-event-fire" id="ref-for-concept-event-fire">fire an event</a>
@@ -1123,6 +1061,14 @@ named <code class="idl"><a data-link-type="idl" href="https://www.w3.org/TR/uiev
   <h3 class="heading no-num no-ref settled" id="index-defined-elsewhere"><span class="content">Terms defined by reference</span><a class="self-link" href="#index-defined-elsewhere"></a></h3>
   <ul class="index">
    <li>
+    <a data-link-type="biblio">[BLUETOOTH]</a> defines the following terms:
+    <ul>
+     <li><span class="dfn-paneled" id="658e67c0">id</span>
+     <li><span class="dfn-paneled" id="8d194ab7">name</span>
+     <li><span class="dfn-paneled" id="2ecfa365">requestDevice()</span>
+     <li><span class="dfn-paneled" id="7ee0fa37">valid UUID</span>
+    </ul>
+   <li>
     <a data-link-type="biblio">[BLUETOOTH-ASSIGNED]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="7a46e3df">org.bluetooth.characteristic.gap.device_name</span>
@@ -1151,14 +1097,6 @@ named <code class="idl"><a data-link-type="idl" href="https://www.w3.org/TR/uiev
      <li><span class="dfn-paneled" id="c19ba40a">keypress</span>
     </ul>
    <li>
-    <a data-link-type="biblio">[WEB-BLUETOOTH]</a> defines the following terms:
-    <ul>
-     <li><span class="dfn-paneled" id="b9ddee63">id</span>
-     <li><span class="dfn-paneled" id="9b1a4a10">name</span>
-     <li><span class="dfn-paneled" id="2239c7c4">requestDevice()</span>
-     <li><span class="dfn-paneled" id="3ddd075d">valid UUID</span>
-    </ul>
-   <li>
     <a data-link-type="biblio">[WEBIDL]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="8855a9aa">DOMString</span>
@@ -1171,6 +1109,8 @@ named <code class="idl"><a data-link-type="idl" href="https://www.w3.org/TR/uiev
   <h2 class="heading no-num no-ref settled" id="references"><span class="content">References</span><a class="self-link" href="#references"></a></h2>
   <h3 class="heading no-num no-ref settled" id="normative"><span class="content">Normative References</span><a class="self-link" href="#normative"></a></h3>
   <dl>
+   <dt id="biblio-bluetooth">[BLUETOOTH]
+   <dd>Web Bluetooth URL: <a href="https://bluetooth.spec.whatwg.org/">https://bluetooth.spec.whatwg.org/</a>
    <dt id="biblio-bluetooth42">[BLUETOOTH42]
    <dd><a href="https://www.bluetooth.org/DocMan/handlers/DownloadDoc.ashx?doc_id=286439"><cite>BLUETOOTH SPECIFICATION Version 4.2</cite></a>. 2 December 2014. URL: <a href="https://www.bluetooth.org/DocMan/handlers/DownloadDoc.ashx?doc_id=286439">https://www.bluetooth.org/DocMan/handlers/DownloadDoc.ashx?doc_id=286439</a>
    <dt id="biblio-dom">[DOM]
@@ -1181,30 +1121,28 @@ named <code class="idl"><a data-link-type="idl" href="https://www.w3.org/TR/uiev
    <dd>S. Bradner. <a href="https://datatracker.ietf.org/doc/html/rfc2119"><cite>Key words for use in RFCs to Indicate Requirement Levels</cite></a>. March 1997. Best Current Practice. URL: <a href="https://datatracker.ietf.org/doc/html/rfc2119">https://datatracker.ietf.org/doc/html/rfc2119</a>
    <dt id="biblio-uievents">[UIEVENTS]
    <dd>Xiaoqian Wu. <a href="https://w3c.github.io/uievents/"><cite>UI Events</cite></a>. URL: <a href="https://w3c.github.io/uievents/">https://w3c.github.io/uievents/</a>
-   <dt id="biblio-web-bluetooth">[WEB-BLUETOOTH]
-   <dd>Jeffrey Yasskin. <a href="https://webbluetoothcg.github.io/web-bluetooth/"><cite>Web Bluetooth</cite></a>. URL: <a href="https://webbluetoothcg.github.io/web-bluetooth/">https://webbluetoothcg.github.io/web-bluetooth/</a>
    <dt id="biblio-webidl">[WEBIDL]
    <dd>Edgar Chen; Timothy Gu. <a href="https://webidl.spec.whatwg.org/"><cite>Web IDL Standard</cite></a>. Living Standard. URL: <a href="https://webidl.spec.whatwg.org/">https://webidl.spec.whatwg.org/</a>
   </dl>
   <h2 class="heading no-num no-ref settled" id="idl-index"><span class="content">IDL Index</span><a class="self-link" href="#idl-index"></a></h2>
-<pre class="def highlight idl"><c- b>partial</c-> <c- b>interface</c-> <a class="idl-code" data-link-type="interface" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"><c- g>Window</c-></a> {
-  <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="#testrunner"><c- n>TestRunner</c-></a> <a data-readonly data-type="TestRunner" href="#dom-window-testrunner"><code><c- g>testRunner</c-></code></a>;
-  <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="#eventsender"><c- n>EventSender</c-></a> <a data-readonly data-type="EventSender" href="#dom-window-eventsender"><code><c- g>eventSender</c-></code></a>;
+<pre class="def highlight idl" data-language="webidl">partial interface <a class="idl-code" data-link-type="interface" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window">Window</a> {
+  readonly attribute <a data-link-type="idl-name" href="#testrunner">TestRunner</a> <a href="#dom-window-testrunner"><code>testRunner</code></a>;
+  readonly attribute <a data-link-type="idl-name" href="#eventsender">EventSender</a> <a href="#dom-window-eventsender"><code>eventSender</code></a>;
 };
 
-<c- b>callback</c-> <a href="#callbackdef-bluetoothmanualchoosereventscallback"><code><c- g>BluetoothManualChooserEventsCallback</c-></code></a> = <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a>(<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#idl-sequence"><c- b>sequence</c-></a>&lt;<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a>> <a href="#dom-bluetoothmanualchoosereventscallback-events"><code><c- g>events</c-></code></a>);
+callback <a href="#callbackdef-bluetoothmanualchoosereventscallback"><code>BluetoothManualChooserEventsCallback</code></a> = <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a>(<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#idl-sequence">sequence</a>&lt;<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a>> <a href="#dom-bluetoothmanualchoosereventscallback-events"><code>events</code></a>);
 
-[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext"><c- g>SecureContext</c-></a>]
-<c- b>interface</c-> <a href="#testrunner"><code><c- g>TestRunner</c-></code></a> {
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmockdataset"><c- g>setBluetoothMockDataSet</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a> <a href="#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"><code><c- g>dataSetName</c-></code></a>);
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmanualchooser"><c- g>setBluetoothManualChooser</c-></a>();
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-getbluetoothmanualchooserevents"><c- g>getBluetoothManualChooserEvents</c-></a>(<a data-link-type="idl-name" href="#callbackdef-bluetoothmanualchoosereventscallback"><c- n>BluetoothManualChooserEventsCallback</c-></a> <a href="#dom-testrunner-getbluetoothmanualchooserevents-callback-callback"><code><c- g>callback</c-></code></a>);
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-sendbluetoothmanualchooserevent"><c- g>sendBluetoothManualChooserEvent</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a> <a href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"><code><c- g>event</c-></code></a>, <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a> <a href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"><code><c- g>argument</c-></code></a>);
+[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed">Exposed</a>=Window, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext">SecureContext</a>]
+interface <a href="#testrunner"><code>TestRunner</code></a> {
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmockdataset">setBluetoothMockDataSet</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a> <a href="#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"><code>dataSetName</code></a>);
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-setbluetoothmanualchooser">setBluetoothManualChooser</a>();
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-getbluetoothmanualchooserevents">getBluetoothManualChooserEvents</a>(<a data-link-type="idl-name" href="#callbackdef-bluetoothmanualchoosereventscallback">BluetoothManualChooserEventsCallback</a> <a href="#dom-testrunner-getbluetoothmanualchooserevents-callback-callback"><code>callback</code></a>);
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-testrunner-sendbluetoothmanualchooserevent">sendBluetoothManualChooserEvent</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a> <a href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"><code>event</code></a>, <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a> <a href="#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"><code>argument</code></a>);
 };
 
-[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext"><c- g>SecureContext</c-></a>]
-<c- b>interface</c-> <a href="#eventsender"><code><c- g>EventSender</c-></code></a> {
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined"><c- b>undefined</c-></a> <a class="idl-code" data-link-type="method" href="#dom-eventsender-keydown"><c- g>keyDown</c-></a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a> <a href="#dom-eventsender-keydown-code-code"><code><c- g>code</c-></code></a>);
+[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed">Exposed</a>=Window, <a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#SecureContext">SecureContext</a>]
+interface <a href="#eventsender"><code>EventSender</code></a> {
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-undefined">undefined</a> <a class="idl-code" data-link-type="method" href="#dom-eventsender-keydown">keyDown</a>(<a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString">DOMString</a> <a href="#dom-eventsender-keydown-code-code"><code>code</code></a>);
 };
 
 </pre>
@@ -1219,8 +1157,8 @@ is under active design and development as of August 2017.
 Chromium developers are interested
 in updating and collaborating on this document when the next tested
 implementation begins development.
- <a class="issue-return" href="#issue-4d7cfd5e" title="Jump to section">↵</a></div>
-   <div class="issue"> See <a href="#privacy">§ 3 Privacy considerations</a> section. <a href="https://github.com/WebBluetoothCG/web-bluetooth/issues/575">[Issue #575]</a> <a class="issue-return" href="#issue-965b39bd" title="Jump to section">↵</a></div>
+ <a class="issue-return" href="#issue-9a525073" title="Jump to section">↵</a></div>
+   <div class="issue"> See <a href="#privacy">§ 3 Privacy considerations</a> section. <a href="https://github.com/whatwg/bluetooth/issues/575">[Issue #575]</a> <a class="issue-return" href="#issue-88dc333e" title="Jump to section">↵</a></div>
   </div>
 <script>/* Boilerplate: script-dom-helper */
 "use strict";
@@ -1422,26 +1360,26 @@ function parseHTML(markup) {
 "use strict";
 {
 let dfnPanelData = {
-"1c5e2349": {"dfnID":"1c5e2349","dfnText":"org.bluetooth.service.heart_rate","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2460"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something\u2464"}],"title":"5.1.3. HeartRateDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.heart_rate.xml#"},
-"2239c7c4": {"dfnID":"2239c7c4","dfnText":"requestDevice()","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetooth-requestdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-dom-bluetooth-requestdevice\u2460"}],"title":"5.2. setBluetoothManualChooser()"}],"url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetooth-requestdevice"},
-"2bd3054a": {"dfnID":"2bd3054a","dfnText":"org.bluetooth.service.generic_access","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2465"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"},{"refs":[{"id":"ref-for-something\u2466"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.generic_access.xml#"},
-"3ddd075d": {"dfnID":"3ddd075d","dfnText":"valid UUID","external":true,"refSections":[{"refs":[{"id":"ref-for-valid-uuid"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"https://webbluetoothcg.github.io/web-bluetooth/#valid-uuid"},
-"3e46ba0c": {"dfnID":"3e46ba0c","dfnText":"org.bluetooth.descriptor.gatt.characteristic_user_description","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2460\u2460"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_user_description.xml#"},
-"4e7240a2": {"dfnID":"4e7240a2","dfnText":"org.bluetooth.service.battery_service","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2461"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something\u2462"}],"title":"5.1.1. BatteryDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.battery_service.xml#"},
+"1c5e2349": {"dfnID":"1c5e2349","dfnText":"org.bluetooth.service.heart_rate","external":true,"refSections":[{"refs":[{"id":"ref-for-something①"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something⑤"}],"title":"5.1.3. HeartRateDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.heart_rate.xml#"},
+"2bd3054a": {"dfnID":"2bd3054a","dfnText":"org.bluetooth.service.generic_access","external":true,"refSections":[{"refs":[{"id":"ref-for-something⑥"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"},{"refs":[{"id":"ref-for-something⑦"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.generic_access.xml#"},
+"2ecfa365": {"dfnID":"2ecfa365","dfnText":"requestDevice()","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetooth-requestdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-dom-bluetooth-requestdevice①"}],"title":"5.2. setBluetoothManualChooser()"}],"url":"https://bluetooth.spec.whatwg.org/#dom-bluetooth-requestdevice"},
+"3e46ba0c": {"dfnID":"3e46ba0c","dfnText":"org.bluetooth.descriptor.gatt.characteristic_user_description","external":true,"refSections":[{"refs":[{"id":"ref-for-something①①"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_user_description.xml#"},
+"4e7240a2": {"dfnID":"4e7240a2","dfnText":"org.bluetooth.service.battery_service","external":true,"refSections":[{"refs":[{"id":"ref-for-something②"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something③"}],"title":"5.1.1. BatteryDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.battery_service.xml#"},
 "5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"}],"title":"4. Testing interfaces"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
-"5f90bbfb": {"dfnID":"5f90bbfb","dfnText":"undefined","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-undefined"},{"id":"ref-for-idl-undefined\u2460"},{"id":"ref-for-idl-undefined\u2461"},{"id":"ref-for-idl-undefined\u2462"},{"id":"ref-for-idl-undefined\u2463"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-idl-undefined\u2464"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#idl-undefined"},
+"5f90bbfb": {"dfnID":"5f90bbfb","dfnText":"undefined","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-undefined"},{"id":"ref-for-idl-undefined①"},{"id":"ref-for-idl-undefined②"},{"id":"ref-for-idl-undefined③"},{"id":"ref-for-idl-undefined④"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-idl-undefined⑤"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#idl-undefined"},
 "5fd23811": {"dfnID":"5fd23811","dfnText":"fire an event","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-event-fire"}],"title":"6. eventSender"}],"url":"https://dom.spec.whatwg.org/#concept-event-fire"},
-"6e89b264": {"dfnID":"6e89b264","dfnText":"org.bluetooth.descriptor.gatt.characteristic_extended_properties","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2460\u24ea"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_extended_properties.xml#"},
+"658e67c0": {"dfnID":"658e67c0","dfnText":"id","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetoothdevice-id"},{"id":"ref-for-dom-bluetoothdevice-id①"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"},{"refs":[{"id":"ref-for-dom-bluetoothdevice-id②"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id"},
+"6e89b264": {"dfnID":"6e89b264","dfnText":"org.bluetooth.descriptor.gatt.characteristic_extended_properties","external":true,"refSections":[{"refs":[{"id":"ref-for-something①⓪"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_extended_properties.xml#"},
 "6f386cdc": {"dfnID":"6f386cdc","dfnText":"key","external":true,"refSections":[{"refs":[{"id":"ref-for-widl-KeyboardEvent-key"}],"title":"6. eventSender"}],"url":"https://www.w3.org/TR/uievents/#widl-KeyboardEvent-key"},
-"7a46e3df": {"dfnID":"7a46e3df","dfnText":"org.bluetooth.characteristic.gap.device_name","external":true,"refSections":[{"refs":[{"id":"ref-for-something\u2467"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"},{"refs":[{"id":"ref-for-something\u2468"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/characteristics/Pages/CharacteristicViewer.aspx?u=org.bluetooth.characteristic.gap.device_name.xml#"},
-"7a4f8f14": {"dfnID":"7a4f8f14","dfnText":"org.bluetooth.service.glucose","external":true,"refSections":[{"refs":[{"id":"ref-for-something"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something\u2463"}],"title":"5.1.2. GlucoseDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.glucose.xml#"},
-"8855a9aa": {"dfnID":"8855a9aa","dfnText":"DOMString","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-DOMString"},{"id":"ref-for-idl-DOMString\u2460"},{"id":"ref-for-idl-DOMString\u2461"},{"id":"ref-for-idl-DOMString\u2462"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-idl-DOMString\u2463"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#idl-DOMString"},
-"889e932f": {"dfnID":"889e932f","dfnText":"Exposed","external":true,"refSections":[{"refs":[{"id":"ref-for-Exposed"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-Exposed\u2460"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#Exposed"},
-"9b1a4a10": {"dfnID":"9b1a4a10","dfnText":"name","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetoothdevice-name"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"}],"url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-name"},
+"7a46e3df": {"dfnID":"7a46e3df","dfnText":"org.bluetooth.characteristic.gap.device_name","external":true,"refSections":[{"refs":[{"id":"ref-for-something⑧"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"},{"refs":[{"id":"ref-for-something⑨"}],"title":"5.1.7. GenericAccessDevice"}],"url":"https://developer.bluetooth.org/gatt/characteristics/Pages/CharacteristicViewer.aspx?u=org.bluetooth.characteristic.gap.device_name.xml#"},
+"7a4f8f14": {"dfnID":"7a4f8f14","dfnText":"org.bluetooth.service.glucose","external":true,"refSections":[{"refs":[{"id":"ref-for-something"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-something④"}],"title":"5.1.2. GlucoseDevice"}],"url":"https://developer.bluetooth.org/gatt/services/Pages/ServiceViewer.aspx?u=org.bluetooth.service.glucose.xml#"},
+"7ee0fa37": {"dfnID":"7ee0fa37","dfnText":"valid UUID","external":true,"refSections":[{"refs":[{"id":"ref-for-valid-uuid"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"https://bluetooth.spec.whatwg.org/#valid-uuid"},
+"8855a9aa": {"dfnID":"8855a9aa","dfnText":"DOMString","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-DOMString"},{"id":"ref-for-idl-DOMString①"},{"id":"ref-for-idl-DOMString②"},{"id":"ref-for-idl-DOMString③"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-idl-DOMString④"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#idl-DOMString"},
+"889e932f": {"dfnID":"889e932f","dfnText":"Exposed","external":true,"refSections":[{"refs":[{"id":"ref-for-Exposed"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-Exposed①"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#Exposed"},
+"8d194ab7": {"dfnID":"8d194ab7","dfnText":"name","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetoothdevice-name"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"}],"url":"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-name"},
 "9cce47fd": {"dfnID":"9cce47fd","dfnText":"sequence","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-sequence"}],"title":"5. testRunner"}],"url":"https://webidl.spec.whatwg.org/#idl-sequence"},
-"abstract-opdef-erroruuid": {"dfnID":"abstract-opdef-erroruuid","dfnText":"errorUUID","external":false,"refSections":[{"refs":[{"id":"ref-for-abstract-opdef-erroruuid"},{"id":"ref-for-abstract-opdef-erroruuid\u2460"},{"id":"ref-for-abstract-opdef-erroruuid\u2461"},{"id":"ref-for-abstract-opdef-erroruuid\u2462"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"#abstract-opdef-erroruuid"},
-"b75bb3bd": {"dfnID":"b75bb3bd","dfnText":"SecureContext","external":true,"refSections":[{"refs":[{"id":"ref-for-SecureContext"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-SecureContext\u2460"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#SecureContext"},
-"b9ddee63": {"dfnID":"b9ddee63","dfnText":"id","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-bluetoothdevice-id"},{"id":"ref-for-dom-bluetoothdevice-id\u2460"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"},{"refs":[{"id":"ref-for-dom-bluetoothdevice-id\u2461"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id"},
+"abstract-opdef-erroruuid": {"dfnID":"abstract-opdef-erroruuid","dfnText":"errorUUID","external":false,"refSections":[{"refs":[{"id":"ref-for-abstract-opdef-erroruuid"},{"id":"ref-for-abstract-opdef-erroruuid①"},{"id":"ref-for-abstract-opdef-erroruuid②"},{"id":"ref-for-abstract-opdef-erroruuid③"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"#abstract-opdef-erroruuid"},
+"b75bb3bd": {"dfnID":"b75bb3bd","dfnText":"SecureContext","external":true,"refSections":[{"refs":[{"id":"ref-for-SecureContext"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-SecureContext①"}],"title":"6. eventSender"}],"url":"https://webidl.spec.whatwg.org/#SecureContext"},
 "batterydevice": {"dfnID":"batterydevice","dfnText":"5.1.1. BatteryDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-batterydevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-batterydevice"}],"title":"5.1.1. BatteryDevice"}],"url":"#batterydevice"},
 "c19ba40a": {"dfnID":"c19ba40a","dfnText":"keypress","external":true,"refSections":[{"refs":[{"id":"ref-for-event-type-keypress"}],"title":"6. eventSender"}],"url":"https://www.w3.org/TR/uievents/#event-type-keypress"},
 "c51ad875": {"dfnID":"c51ad875","dfnText":"the body element","external":true,"refSections":[{"refs":[{"id":"ref-for-the-body-element-2"}],"title":"6. eventSender"}],"url":"https://html.spec.whatwg.org/multipage/dom.html#the-body-element-2"},
@@ -1449,40 +1387,30 @@ let dfnPanelData = {
 "dom-bluetoothmanualchoosereventscallback-events": {"dfnID":"dom-bluetoothmanualchoosereventscallback-events","dfnText":"events","external":false,"refSections":[],"url":"#dom-bluetoothmanualchoosereventscallback-events"},
 "dom-eventsender-keydown": {"dfnID":"dom-eventsender-keydown","dfnText":"keyDown(code)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-eventsender-keydown"}],"title":"6. eventSender"}],"url":"#dom-eventsender-keydown"},
 "dom-eventsender-keydown-code-code": {"dfnID":"dom-eventsender-keydown-code-code","dfnText":"code","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-eventsender-keydown-code-code"}],"title":"6. eventSender"}],"url":"#dom-eventsender-keydown-code-code"},
-"dom-testrunner-getbluetoothmanualchooserevents": {"dfnID":"dom-testrunner-getbluetoothmanualchooserevents","dfnText":"5.3. getBluetoothManualChooserEvents(callback)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents\u2460"}],"title":"5.2. setBluetoothManualChooser()"},{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents"},{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents\u2461"},{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents\u2462"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"}],"url":"#dom-testrunner-getbluetoothmanualchooserevents"},
+"dom-testrunner-getbluetoothmanualchooserevents": {"dfnID":"dom-testrunner-getbluetoothmanualchooserevents","dfnText":"5.3. getBluetoothManualChooserEvents(callback)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents①"}],"title":"5.2. setBluetoothManualChooser()"},{"refs":[{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents"},{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents②"},{"id":"ref-for-dom-testrunner-getbluetoothmanualchooserevents③"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"}],"url":"#dom-testrunner-getbluetoothmanualchooserevents"},
 "dom-testrunner-getbluetoothmanualchooserevents-callback-callback": {"dfnID":"dom-testrunner-getbluetoothmanualchooserevents-callback-callback","dfnText":"callback","external":false,"refSections":[],"url":"#dom-testrunner-getbluetoothmanualchooserevents-callback-callback"},
-"dom-testrunner-sendbluetoothmanualchooserevent": {"dfnID":"dom-testrunner-sendbluetoothmanualchooserevent","dfnText":"5.4. sendBluetoothManualChooserEvent(event, argument)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent\u2460"}],"title":"5.2. setBluetoothManualChooser()"},{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent"},{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent\u2461"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#dom-testrunner-sendbluetoothmanualchooserevent"},
+"dom-testrunner-sendbluetoothmanualchooserevent": {"dfnID":"dom-testrunner-sendbluetoothmanualchooserevent","dfnText":"5.4. sendBluetoothManualChooserEvent(event, argument)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent①"}],"title":"5.2. setBluetoothManualChooser()"},{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent"},{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent②"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#dom-testrunner-sendbluetoothmanualchooserevent"},
 "dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument": {"dfnID":"dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument","dfnText":"argument","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-argument"},
 "dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event": {"dfnID":"dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event","dfnText":"event","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#dom-testrunner-sendbluetoothmanualchooserevent-event-argument-event"},
-"dom-testrunner-setbluetoothmanualchooser": {"dfnID":"dom-testrunner-setbluetoothmanualchooser","dfnText":"5.2. setBluetoothManualChooser()","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser"},{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser\u2460"}],"title":"5.2. setBluetoothManualChooser()"}],"url":"#dom-testrunner-setbluetoothmanualchooser"},
+"dom-testrunner-setbluetoothmanualchooser": {"dfnID":"dom-testrunner-setbluetoothmanualchooser","dfnText":"5.2. setBluetoothManualChooser()","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser"}],"title":"5. testRunner"},{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser"},{"id":"ref-for-dom-testrunner-setbluetoothmanualchooser①"}],"title":"5.2. setBluetoothManualChooser()"}],"url":"#dom-testrunner-setbluetoothmanualchooser"},
 "dom-testrunner-setbluetoothmockdataset": {"dfnID":"dom-testrunner-setbluetoothmockdataset","dfnText":"setBluetoothMockDataSet(dataSetName)","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmockdataset"}],"title":"5. testRunner"}],"url":"#dom-testrunner-setbluetoothmockdataset"},
 "dom-testrunner-setbluetoothmockdataset-datasetname-datasetname": {"dfnID":"dom-testrunner-setbluetoothmockdataset-datasetname-datasetname","dfnText":"dataSetName","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"}],"title":"5.1. setBluetoothMockDataSet"}],"url":"#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"},
 "dom-window-eventsender": {"dfnID":"dom-window-eventsender","dfnText":"eventSender","external":false,"refSections":[],"url":"#dom-window-eventsender"},
 "dom-window-testrunner": {"dfnID":"dom-window-testrunner","dfnText":"testRunner","external":false,"refSections":[],"url":"#dom-window-testrunner"},
 "eventsender": {"dfnID":"eventsender","dfnText":"EventSender","external":false,"refSections":[{"refs":[{"id":"ref-for-eventsender"}],"title":"4. Testing interfaces"}],"url":"#eventsender"},
-"failinggattoperationsdevice": {"dfnID":"failinggattoperationsdevice","dfnText":"5.1.8. FailingGATTOperationsDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-failinggattoperationsdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-failinggattoperationsdevice"},{"id":"ref-for-failinggattoperationsdevice\u2460"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"#failinggattoperationsdevice"},
+"failinggattoperationsdevice": {"dfnID":"failinggattoperationsdevice","dfnText":"5.1.8. FailingGATTOperationsDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-failinggattoperationsdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-failinggattoperationsdevice"},{"id":"ref-for-failinggattoperationsdevice①"}],"title":"5.1.8. FailingGATTOperationsDevice"}],"url":"#failinggattoperationsdevice"},
 "genericaccessdevice": {"dfnID":"genericaccessdevice","dfnText":"5.1.7. GenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-genericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-genericaccessdevice"}],"title":"5.1.7. GenericAccessDevice"}],"url":"#genericaccessdevice"},
 "glucosedevice": {"dfnID":"glucosedevice","dfnText":"5.1.2. GlucoseDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-glucosedevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-glucosedevice"}],"title":"5.1.2. GlucoseDevice"}],"url":"#glucosedevice"},
-"heartratedevice": {"dfnID":"heartratedevice","dfnText":"5.1.3. HeartRateDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-heartratedevice"},{"id":"ref-for-heartratedevice\u2460"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-heartratedevice"}],"title":"5.1.3. HeartRateDevice"}],"url":"#heartratedevice"},
-"manual-chooser": {"dfnID":"manual-chooser","dfnText":"manual chooser","external":false,"refSections":[{"refs":[{"id":"ref-for-manual-chooser"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"},{"refs":[{"id":"ref-for-manual-chooser\u2460"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#manual-chooser"},
-"missingcharacteristicgenericaccessdevice": {"dfnID":"missingcharacteristicgenericaccessdevice","dfnText":"5.1.5. MissingCharacteristicGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"},{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice\u2460"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"}],"url":"#missingcharacteristicgenericaccessdevice"},
-"missingdescriptorgenericaccessdevice": {"dfnID":"missingdescriptorgenericaccessdevice","dfnText":"5.1.6. MissingDescriptorGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"},{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice\u2460"}],"title":"5.1.7. GenericAccessDevice"}],"url":"#missingdescriptorgenericaccessdevice"},
-"missingservicegenericaccessdevice": {"dfnID":"missingservicegenericaccessdevice","dfnText":"5.1.4. MissingServiceGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingservicegenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingservicegenericaccessdevice"}],"title":"5.1.4. MissingServiceGenericAccessDevice"},{"refs":[{"id":"ref-for-missingservicegenericaccessdevice\u2460"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"}],"url":"#missingservicegenericaccessdevice"},
+"heartratedevice": {"dfnID":"heartratedevice","dfnText":"5.1.3. HeartRateDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-heartratedevice"},{"id":"ref-for-heartratedevice①"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-heartratedevice"}],"title":"5.1.3. HeartRateDevice"}],"url":"#heartratedevice"},
+"manual-chooser": {"dfnID":"manual-chooser","dfnText":"manual chooser","external":false,"refSections":[{"refs":[{"id":"ref-for-manual-chooser"}],"title":"5.3. getBluetoothManualChooserEvents(callback)"},{"refs":[{"id":"ref-for-manual-chooser①"}],"title":"5.4. sendBluetoothManualChooserEvent(event, argument)"}],"url":"#manual-chooser"},
+"missingcharacteristicgenericaccessdevice": {"dfnID":"missingcharacteristicgenericaccessdevice","dfnText":"5.1.5. MissingCharacteristicGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"},{"refs":[{"id":"ref-for-missingcharacteristicgenericaccessdevice①"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"}],"url":"#missingcharacteristicgenericaccessdevice"},
+"missingdescriptorgenericaccessdevice": {"dfnID":"missingdescriptorgenericaccessdevice","dfnText":"5.1.6. MissingDescriptorGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice"}],"title":"5.1.6. MissingDescriptorGenericAccessDevice"},{"refs":[{"id":"ref-for-missingdescriptorgenericaccessdevice①"}],"title":"5.1.7. GenericAccessDevice"}],"url":"#missingdescriptorgenericaccessdevice"},
+"missingservicegenericaccessdevice": {"dfnID":"missingservicegenericaccessdevice","dfnText":"5.1.4. MissingServiceGenericAccessDevice","external":false,"refSections":[{"refs":[{"id":"ref-for-missingservicegenericaccessdevice"}],"title":"5.1. setBluetoothMockDataSet"},{"refs":[{"id":"ref-for-missingservicegenericaccessdevice"}],"title":"5.1.4. MissingServiceGenericAccessDevice"},{"refs":[{"id":"ref-for-missingservicegenericaccessdevice①"}],"title":"5.1.5. MissingCharacteristicGenericAccessDevice"}],"url":"#missingservicegenericaccessdevice"},
 "testrunner": {"dfnID":"testrunner","dfnText":"TestRunner","external":false,"refSections":[{"refs":[{"id":"ref-for-testrunner"}],"title":"4. Testing interfaces"}],"url":"#testrunner"},
 };
 
 document.addEventListener("DOMContentLoaded", ()=>{
     genAllDfnPanels();
-
-    document.body.addEventListener("click", (e) => {
-        // If not handled already, just hide all dfn panels.
-        hideAllDfnPanels();
-    });
-});
-
-window.addEventListener("resize", () => {
-    // Pin any visible dfn panel
-    queryAll(".dfn-panel.on, .dfn-panel.activated").forEach(el=>positionDfnPanel(el));
 });
 
 function genAllDfnPanels() {
@@ -1494,16 +1422,17 @@ function genAllDfnPanels() {
             continue;
         }
         dfn.panelData = panelData;
-        insertDfnPopupAction(dfn);
+        genDfnPanel(dfn, panelData);
     }
 }
 
 function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
-    const dfnPanel = mk.aside({
-        class: "dfn-panel on",
+    const dfnPanel = mk.dialog({
+        class: "dfn-panel",
         id: `infopanel-for-${dfnID}`,
+        popover: "hint",
         "data-for": dfnID,
-        "aria-labelled-by":`infopaneltitle-for-${dfnID}`,
+        "aria-labelledby": `infopaneltitle-for-${dfnID}`,
         },
         mk.span({id:`infopaneltitle-for-${dfnID}`, style:"display:none"},
             `Info about the '${dfnText}' ${external?"external":""} reference.`),
@@ -1535,106 +1464,34 @@ function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
         event.stopPropagation();
         refocusOnTarget(event);
     });
-    dfnPanel.addEventListener('keydown', (event) => {
-        if(event.keyCode == 27) { // Escape key
-            hideDfnPanel({dfnPanel});
-            event.stopPropagation();
-            event.preventDefault();
+
+    dfnPanel.addEventListener('toggle', event=>{
+        if(event.newState == "closed") {
+            unpinDfnPanel(dfnPanel);
         }
     });
 
     dfnPanel.dfn = dfn;
     dfn.dfnPanel = dfnPanel;
+    dfn.after(dfnPanel);
+    const button = mk.button(
+        {
+            class:"dfn-panelbutton",
+            "popovertarget":dfnPanel.id
+        },
+        ...dfn.childNodes
+    );
+    dfn.append(button);
     return dfnPanel;
-}
-
-
-
-function hideAllDfnPanels() {
-    // Delete the currently-active dfn panel.
-    queryAll(".dfn-panel").forEach(dfnPanel=>hideDfnPanel({dfnPanel}));
-}
-
-function showDfnPanel(dfn) {
-    hideAllDfnPanels(); // Only display one at a time.
-
-    dfn.setAttribute("aria-expanded", "true");
-
-    const dfnPanel = genDfnPanel(dfn, dfn.panelData);
-
-    // Give the dfn a unique tabindex, and then
-    // give all the tabbable panel bits successive indexes.
-    let tabIndex = 100;
-    dfn.tabIndex = tabIndex++;
-    const tabbable = dfnPanel.querySelectorAll(":is(a, button)");
-    for (const el of tabbable) {
-        el.tabIndex = tabIndex++;
-    }
-
-    append(document.body, dfnPanel);
-    positionDfnPanel(dfnPanel);
-}
-
-function positionDfnPanel(dfnPanel) {
-    const dfn = dfnPanel.dfn;
-    const dfnPos = getBounds(dfn);
-    dfnPanel.style.top = dfnPos.bottom + "px";
-    dfnPanel.style.left = dfnPos.left + "px";
-
-    const panelPos = dfnPanel.getBoundingClientRect();
-    const panelMargin = 8;
-    const maxRight = document.body.parentNode.clientWidth - panelMargin;
-    if (panelPos.right > maxRight) {
-        const overflowAmount = panelPos.right - maxRight;
-        const newLeft = Math.max(panelMargin, dfnPos.left - overflowAmount);
-        dfnPanel.style.left = newLeft + "px";
-    }
 }
 
 function pinDfnPanel(dfnPanel) {
     // Switch it to "activated" state, which pins it.
     dfnPanel.classList.add("activated");
-    dfnPanel.style.position = "fixed";
-    dfnPanel.style.left = null;
-    dfnPanel.style.top = null;
 }
 
-function hideDfnPanel({dfn, dfnPanel}) {
-    if(!dfnPanel) dfnPanel = dfn.dfnPanel;
-    if(!dfn) dfn = dfnPanel.dfn;
-    dfn.dfnPanel = undefined;
-    dfnPanel.dfn = undefined;
-    dfn.setAttribute("aria-expanded", "false");
-    dfn.tabIndex = undefined;
-    dfnPanel.remove()
-}
-
-function toggleDfnPanel(dfn) {
-    if(dfn.dfnPanel) {
-        hideDfnPanel(dfn);
-    } else {
-        showDfnPanel(dfn);
-    }
-}
-
-function insertDfnPopupAction(dfn) {
-    dfn.setAttribute('role', 'button');
-    dfn.setAttribute('aria-expanded', 'false')
-    dfn.tabIndex = 0;
-    dfn.classList.add('has-dfn-panel');
-    dfn.addEventListener('click', (event) => {
-        toggleDfnPanel(dfn);
-        event.stopPropagation();
-    });
-    dfn.addEventListener('keypress', (event) => {
-        const kc = event.keyCode;
-        // 32->Space, 13->Enter
-        if(kc == 32 || kc == 13) {
-            toggleDfnPanel(dfn);
-            event.stopPropagation();
-            event.preventDefault();
-        }
-    });
+function unpinDfnPanel(dfnPanel) {
+    dfnPanel.classList.remove("activated");
 }
 
 function refocusOnTarget(event) {
@@ -1644,21 +1501,6 @@ function refocusOnTarget(event) {
         // This is needed after browser scrolls to the destination.
         target.focus();
     });
-}
-
-// TODO: shared util
-// Returns the root-level absolute position {left and top} of element.
-function getBounds(el, relativeTo=document.body) {
-    const relativeRect = relativeTo.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const top = elRect.top - relativeRect.top;
-    const left = elRect.left - relativeRect.left;
-    return {
-        top,
-        left,
-        bottom: top + elRect.height,
-        right: left + elRect.width,
-    }
 }
 
 function scrollToTargetAndHighlight(event) {
@@ -1853,12 +1695,582 @@ function genLinkingSyntaxes(dfn) {
 }
 }
 </script>
+<script>/* Boilerplate: script-microlighter */
+"use strict";
+{
+let highlightGrammars = {
+"webidl": {"patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"include":"#definitions"},{"include":"#members"},{"include":"#types"},{"include":"#literals"},{"include":"#punctuation"},{"include":"#identifier"}],"repository":{"argument":{"begin":"(?=\\s*(?:optional|\\.\\.\\.|\\(|[?A-Za-z_]))","end":"(?=,|\\))","name":"meta.argument.webidl","patterns":[{"match":"\\boptional\\b","name":"storage.modifier.optional.webidl"},{"match":"\\.\\.\\.","name":"keyword.operator.variadic.webidl"},{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.parameter.webidl"}]},"argument-list":{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.arguments.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"attribute-member":{"begin":"\\b(?:(readonly)\\s+)?(attribute)\\b","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.attribute.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.attribute.webidl","patterns":[{"include":"#types"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.attribute.webidl"}]},"buffer-type":{"match":"\\b(ArrayBuffer|DataView|Int8Array|Int16Array|Int32Array|Uint8Array|Uint16Array|Uint32Array|Uint8ClampedArray|BigInt64Array|BigUint64Array|Float16Array|Float32Array|Float64Array)\\b","name":"support.type.buffer.webidl"},"callback-function-definition":{"begin":"\\b(callback)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(=)","beginCaptures":{"1":{"name":"storage.modifier.callback.webidl"},"2":{"name":"entity.name.function.callback.webidl"},"3":{"name":"keyword.operator.assignment.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.callback.function.webidl","patterns":[{"include":"#types"},{"include":"#argument-list"},{"include":"#comments"}]},"callback-interface-definition":{"begin":"\\b(callback)\\s+(interface)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.modifier.callback.webidl"},"2":{"name":"storage.type.interface.webidl"},"3":{"name":"entity.name.type.callback-interface.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.callback.interface.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"comments":{"patterns":[{"begin":"/\\*\\*","beginCaptures":{"0":{"name":"punctuation.definition.comment.begin.webidl"}},"end":"\\*/","endCaptures":{"0":{"name":"punctuation.definition.comment.end.webidl"}},"name":"comment.block.documentation.webidl"},{"begin":"/\\*","beginCaptures":{"0":{"name":"punctuation.definition.comment.begin.webidl"}},"end":"\\*/","endCaptures":{"0":{"name":"punctuation.definition.comment.end.webidl"}},"name":"comment.block.webidl"},{"match":"\\*/","name":"invalid.illegal.stray-comment-end.webidl"},{"begin":"//","beginCaptures":{"0":{"name":"punctuation.definition.comment.webidl"}},"end":"$\\n?","name":"comment.line.double-slash.webidl"}]},"const-member":{"begin":"\\b(const)\\b","beginCaptures":{"1":{"name":"storage.modifier.const.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.const.webidl","patterns":[{"include":"#types"},{"include":"#literals"},{"match":"=","name":"keyword.operator.assignment.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.constant.webidl"}]},"constructor-member":{"begin":"\\b(constructor)\\s*(\\()","beginCaptures":{"1":{"name":"entity.name.function.constructor.webidl"},"2":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.constructor.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"default-value":{"patterns":[{"match":"=","name":"keyword.operator.assignment.default.webidl"},{"include":"#literals"},{"match":"\\[\\s*\\]","name":"constant.language.empty-sequence.webidl"},{"match":"\\{\\s*\\}","name":"constant.language.empty-object.webidl"}]},"definition-block":{"begin":"\\{","beginCaptures":{"0":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.block.definition.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"include":"#members"},{"include":"#types"},{"include":"#literals"},{"include":"#punctuation"}]},"definitions":{"patterns":[{"include":"#partial-definition"},{"include":"#callback-interface-definition"},{"include":"#callback-function-definition"},{"include":"#interface-mixin-definition"},{"include":"#interface-definition"},{"include":"#namespace-definition"},{"include":"#dictionary-definition"},{"include":"#enum-definition"},{"include":"#typedef-definition"},{"include":"#includes-statement"}]},"dictionary-block":{"begin":"\\{","beginCaptures":{"0":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.block.dictionary.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"begin":"\\b(required)\\b","beginCaptures":{"1":{"name":"storage.modifier.required.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.dictionary.member.webidl","patterns":[{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.dictionary.webidl"}]},{"begin":"(?=\\s*(?:\\(|[?A-Za-z_]))","end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.dictionary.member.webidl","patterns":[{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.dictionary.webidl"}]}]},"dictionary-definition":{"begin":"\\b(dictionary)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.dictionary.webidl"},"2":{"name":"entity.name.type.dictionary.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.dictionary.webidl","patterns":[{"include":"#inheritance"},{"include":"#dictionary-block"},{"include":"#comments"}]},"enum-definition":{"begin":"\\b(enum)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(\\{)","beginCaptures":{"1":{"name":"storage.type.enum.webidl"},"2":{"name":"entity.name.type.enum.webidl"},"3":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.definition.enum.webidl","patterns":[{"include":"#comments"},{"begin":"\"","beginCaptures":{"0":{"name":"punctuation.definition.string.begin.webidl"}},"end":"\"","endCaptures":{"0":{"name":"punctuation.definition.string.end.webidl"}},"name":"string.quoted.double.enum.webidl","patterns":[{"include":"#string-escapes"}]},{"match":",","name":"punctuation.separator.comma.webidl"}]},"extended-attribute":{"patterns":[{"match":"\\b(CrossOriginIsolated|Exposed|Global|LegacyFactoryFunction|LegacyNoInterfaceObject|LegacyOverrideBuiltIns|LegacyWindowAlias|SecureContext|LegacyLenientSetter|LegacyLenientThis|LenientFloat|PutForwards|Replaceable|SameObject|Unforgeable|CEReactions|HTMLConstructor|NewObject|LegacyUnforgeable|LegacyNullToEmptyString|Clamp|EnforceRange|AllowShared|Serializable|Transferable|LegacyTreatNonObjectAsNull|LegacyNamespace|LegacyWindowAlias|LegacyDefaultToJSONOperation|LegacyArrayClass)\\b","name":"support.type.extended-attribute.known.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.other.attribute-name.extended.webidl"},{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.extended-attribute.arguments.webidl","patterns":[{"include":"#argument"},{"include":"#types"},{"include":"#literals"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.other.attribute-name.extended.webidl"}]}]},"extended-attribute-list":{"begin":"\\[","beginCaptures":{"0":{"name":"punctuation.definition.metadata.begin.webidl"}},"end":"\\]","endCaptures":{"0":{"name":"punctuation.definition.metadata.end.webidl"}},"name":"meta.extended-attribute-list.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute"},{"include":"#literals"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"=","name":"keyword.operator.assignment.webidl"}]},"generic-type":{"patterns":[{"begin":"\\b(async_sequence|sequence|record|FrozenArray|ObservableArray|Promise)\\s*(<)","beginCaptures":{"1":{"name":"support.type.generic.webidl"},"2":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"}},"name":"meta.type.generic.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"},{"include":"#comments"}]}]},"identifier":{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.identifier.webidl"},"identifier-type":{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.name.type.identifier.webidl"},"includes-statement":{"captures":{"1":{"name":"entity.name.type.interface.webidl"},"2":{"name":"keyword.operator.includes.webidl"},"3":{"name":"entity.name.type.mixin.webidl"},"4":{"name":"punctuation.terminator.statement.webidl"}},"match":"\\b([_A-Za-z][_A-Za-z0-9]*)\\s+(includes)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(;)","name":"meta.definition.includes.webidl"},"inheritance":{"captures":{"1":{"name":"punctuation.separator.inheritance.webidl"},"2":{"name":"entity.other.inherited-class.webidl"}},"match":"(:)\\s*([_A-Za-z][_A-Za-z0-9]*)","name":"meta.inheritance.webidl"},"interface-definition":{"begin":"\\b(interface)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.interface.webidl"},"2":{"name":"entity.name.type.interface.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.interface.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"interface-mixin-definition":{"begin":"\\b(interface)\\s+(mixin)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.interface.webidl"},"2":{"name":"storage.modifier.mixin.webidl"},"3":{"name":"entity.name.type.mixin.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.interface.mixin.webidl","patterns":[{"include":"#definition-block"},{"include":"#comments"}]},"iterable-member":{"begin":"\\b(?:(async)\\s+)?(iterable)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.async.webidl"},"2":{"name":"storage.type.iterable.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.iterable.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"literals":{"patterns":[{"include":"#string"},{"match":"\\b(true|false)\\b","name":"constant.language.boolean.webidl"},{"match":"\\bnull\\b","name":"constant.language.null.webidl"},{"match":"[-+]?\\bInfinity\\b","name":"constant.language.infinity.webidl"},{"match":"[-+]?\\bNaN\\b","name":"constant.language.nan.webidl"},{"match":"[-+]?0[xX][0-9a-fA-F]+","name":"constant.numeric.hex.webidl"},{"match":"[-+]?((?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?|[0-9]+[eE][-+]?[0-9]+)","name":"constant.numeric.float.webidl"},{"match":"[-+]?[0-9]+","name":"constant.numeric.integer.webidl"}]},"maplike-member":{"begin":"\\b(?:(readonly)\\s+)?(maplike)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.maplike.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.maplike.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"members":{"patterns":[{"include":"#const-member"},{"include":"#attribute-member"},{"include":"#constructor-member"},{"include":"#stringifier-member"},{"include":"#iterable-member"},{"include":"#maplike-member"},{"include":"#setlike-member"},{"include":"#operation-member"}]},"namespace-definition":{"begin":"\\b(namespace)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.namespace.webidl"},"2":{"name":"entity.name.type.namespace.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.namespace.webidl","patterns":[{"include":"#definition-block"},{"include":"#comments"}]},"operation-member":{"begin":"(?=\\b(?:getter|setter|deleter|static|legacycaller|stringifier|undefined|boolean|byte|octet|bigint|float|double|short|long|unsigned|unrestricted|object|symbol|any|void|DOMString|ByteString|USVString|sequence|record|FrozenArray|ObservableArray|Promise|ArrayBuffer|DataView|Int8Array|Int16Array|Int32Array|Uint8Array|Uint16Array|Uint32Array|Uint8ClampedArray|BigInt64Array|BigUint64Array|Float16Array|Float32Array|Float64Array|[_A-Za-z])|\\()","end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.operation.webidl","patterns":[{"include":"#operation-qualifiers"},{"include":"#operation-signature"},{"include":"#types"},{"include":"#comments"}]},"operation-qualifiers":{"patterns":[{"match":"\\b(getter|setter|deleter|static|legacycaller)\\b","name":"storage.modifier.operation.special.webidl"}]},"operation-signature":{"patterns":[{"begin":"\\b([_A-Za-z][_A-Za-z0-9]*)?\\s*(\\()","beginCaptures":{"1":{"name":"entity.name.function.operation.webidl"},"2":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.operation.signature.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]}]},"partial-definition":{"begin":"\\b(partial)\\s+(?:(interface)\\s+(mixin)\\s+|(interface|dictionary|namespace)\\s+)([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.modifier.partial.webidl"},"2":{"name":"storage.type.interface.webidl"},"3":{"name":"storage.modifier.mixin.webidl"},"4":{"name":"storage.type.definition.webidl"},"5":{"name":"entity.name.type.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.partial.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"primitive-type":{"patterns":[{"match":"\\bunsigned\\b","name":"storage.modifier.unsigned.webidl"},{"match":"\\bunrestricted\\b","name":"storage.modifier.unrestricted.webidl"},{"match":"\\b(undefined|boolean|byte|octet|bigint|float|double|short|long|object|symbol|any|void)\\b","name":"support.type.primitive.webidl"}]},"punctuation":{"patterns":[{"match":";","name":"punctuation.terminator.statement.webidl"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"=","name":"keyword.operator.assignment.webidl"},{"match":"\\.\\.\\.","name":"keyword.operator.variadic.webidl"},{"match":"<","name":"punctuation.definition.generic.begin.webidl"},{"match":">","name":"punctuation.definition.generic.end.webidl"},{"match":"\\(","name":"punctuation.definition.parameters.begin.webidl"},{"match":"\\)","name":"punctuation.definition.parameters.end.webidl"},{"match":"\\{","name":"punctuation.definition.block.begin.webidl"},{"match":"\\}","name":"punctuation.definition.block.end.webidl"}]},"setlike-member":{"begin":"\\b(?:(readonly)\\s+)?(setlike)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.setlike.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.setlike.webidl","patterns":[{"include":"#types"}]},"special-type":{"match":"\\b(BufferSource|AllowSharedBufferSource|ArrayBufferView)\\b","name":"support.type.special.webidl"},"string":{"begin":"\"","beginCaptures":{"0":{"name":"punctuation.definition.string.begin.webidl"}},"end":"\"","endCaptures":{"0":{"name":"punctuation.definition.string.end.webidl"}},"name":"string.quoted.double.webidl","patterns":[{"include":"#string-escapes"}]},"string-escapes":{"patterns":[{"match":"\\\\(?:[\"'\\\\bfnrtv]|0|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})","name":"constant.character.escape.webidl"},{"match":"\\\\.","name":"invalid.illegal.unknown-escape.webidl"}]},"string-type":{"match":"\\b(DOMString|ByteString|USVString)\\b","name":"support.type.string.webidl"},"stringifier-member":{"begin":"\\b(stringifier)\\b","beginCaptures":{"1":{"name":"storage.modifier.stringifier.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.stringifier.webidl","patterns":[{"include":"#attribute-member"},{"include":"#operation-signature"},{"include":"#types"}]},"typedef-definition":{"begin":"\\b(typedef)\\b","beginCaptures":{"1":{"name":"storage.type.typedef.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.typedef.webidl","patterns":[{"include":"#types"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.name.type.typedef.webidl"},{"include":"#comments"}]},"types":{"patterns":[{"include":"#union-type"},{"include":"#generic-type"},{"include":"#primitive-type"},{"include":"#string-type"},{"include":"#buffer-type"},{"include":"#special-type"},{"include":"#identifier-type"},{"match":"\\?","name":"keyword.operator.nullable.webidl"}]},"union-type":{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.union.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.union.end.webidl"}},"name":"meta.type.union.webidl","patterns":[{"include":"#types"},{"match":"\\bor\\b","name":"keyword.operator.union.or.webidl"},{"include":"#comments"}]}},"scopeName":"source.webidl"},
+};
+
+/*
+Microlighter
+MIT License
+Copyright (c) 2026 Dave Rupert
+https://github.com/davatron5000/microlighter
+*/
+
+const languageAliases = {
+  "1c": "bsl",
+  "1c-query": "sdbl",
+  actionscript: "actionscript-3",
+  adoc: "asciidoc",
+  ahk1: "ahk",
+  as3: "actionscript-3",
+  asm: "assembly",
+  batch: "bat",
+  be: "berry",
+  bison: "yacc",
+  bs: "bikeshed",
+  "c#": "csharp",
+  "c++": "cpp",
+  cdc: "cadence",
+  chpl: "chapel",
+  clj: "clojure",
+  "closure-templates": "soy",
+  cmd: "bat",
+  coffeescript: "coffee",
+  console: "shellsession",
+  cql: "cypher",
+  diff: "git-diff",
+  docker: "dockerfile",
+  elisp: "emacs-lisp",
+  erl: "erlang",
+  f: "fortran-fixed-form",
+  "f#": "fsharp",
+  f03: "fortran-free-form",
+  f08: "fortran-free-form",
+  f18: "fortran-free-form",
+  f77: "fortran-fixed-form",
+  f90: "fortran-free-form",
+  f95: "fortran-free-form",
+  flex: "lex",
+  for: "fortran-fixed-form",
+  fs: "fsharp",
+  fsl: "jssm",
+  ftl: "fluent",
+  gd: "gdscript",
+  gjs: "glimmer-js",
+  golang: "go",
+  gql: "graphql",
+  grm: "gold",
+  gts: "glimmer-ts",
+  hbs: "handlebars",
+  hs: "haskell",
+  idl: "webidl",
+  jade: "pug",
+  jl: "julia",
+  js: "javascript",
+  jsx: "javascript",
+  justfile: "just",
+  lean4: "lean",
+  lisp: "common-lisp",
+  makefile: "make",
+  markup: "html",
+  mbt: "moonbit",
+  mbti: "moonbit",
+  md: "markdown",
+  mediawiki: "wikitext",
+  mmd: "mermaid",
+  nar: "narrat",
+  nf: "nextflow",
+  nu: "nushell",
+  peggy: "pegjs",
+  perl6: "raku",
+  pot: "po",
+  protobuf: "proto",
+  py: "python",
+  ql: "codeql",
+  rb: "ruby",
+  regex: "regexp",
+  "ruby-signature": "rbs",
+  sass: "scss",
+  scad: "openscad",
+  sh: "bash",
+  shader: "shaderlab",
+  shell: "bash",
+  shellscript: "bash",
+  spl: "splunk",
+  styl: "stylus",
+  surql: "surrealql",
+  svg: "html",
+  talon: "talonscript",
+  tres: "gdresource",
+  ts: "typescript",
+  tscn: "gdresource",
+  tsp: "typespec",
+  typ: "typst",
+  vim: "viml",
+  vimscript: "viml",
+  vy: "vyper",
+  wiki: "wikitext",
+  wl: "wolfram",
+  yml: "yaml",
+  zsh: "bash",
+  "文言": "wenyan"
+};
+
+const normalizeLanguage = (language, aliases = {}) =>
+  aliases[language] || languageAliases[language] || language;
+
+const getExternalLanguages = value => {
+  const languages = new Set();
+  const visit = item => {
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+    } else if (item && typeof item === "object") {
+      if (typeof item.include === "string" && !/^[#$]/.test(item.include)) {
+        const scope = item.include.split("#")[0];
+        const match = scope.match(/^(?:source|text)\.([a-z0-9_-]+)/);
+        if (match) languages.add(match[1]);
+      }
+      Object.values(item).forEach(visit);
+    }
+  };
+  visit(value);
+  return languages;
+};
+
+const inlinedGrammars = typeof highlightGrammars !== "undefined" ? highlightGrammars : {};
+
+const getGrammar = language => Promise.resolve(inlinedGrammars[language] || null);
+
+const createGrammarLoader = (importLanguage = getGrammar) => {
+  const loadingLanguages = new Map();
+  const grammars = {
+    languages: {},
+    scopes: new Map()
+  };
+
+  for (const [lang, grammar] of Object.entries(inlinedGrammars)) {
+    if (grammar && grammar.scopeName) {
+      grammars.languages[lang] = grammar;
+      grammars.scopes.set(grammar.scopeName, grammar);
+    }
+  }
+
+  const loadGrammar = language => {
+    if (!loadingLanguages.has(language)) {
+      const grammarModule = importLanguage(language).then(grammar => {
+        if (grammar) {
+          grammars.languages[language] = grammar;
+          grammars.scopes.set(grammar.scopeName, grammar);
+        }
+        return grammar;
+      });
+      loadingLanguages.set(language, grammarModule);
+    }
+
+    return loadingLanguages.get(language);
+  };
+
+  return async languages => {
+    const visited = new Set();
+    let pending = [...new Set(languages)]
+      .filter(language => /^[a-z0-9_-]+$/.test(language));
+
+    while (pending.length) {
+      pending.forEach(language => visited.add(language));
+      const loaded = (await Promise.all(pending.map(loadGrammar))).filter(Boolean);
+      pending = [...new Set(loaded.flatMap(grammar =>
+        grammar.dependencies || [...getExternalLanguages(grammar)]
+      ))].map(language => normalizeLanguage(language)).filter(language => !visited.has(language));
+    }
+
+    return grammars;
+  };
+};
+
+const getLanguageClass = element => [...element.classList]
+  .find(className => className.startsWith("language-") || className.startsWith("lang-"))
+  ?.replace(/^(?:language|lang)-/, "");
+
+const getLanguage = codeBlock => {
+  const pre = codeBlock.parentElement;
+  const language = codeBlock.dataset.language
+    || getLanguageClass(codeBlock)
+    || pre?.dataset.language
+    || (pre ? getLanguageClass(pre) : "")
+    || "";
+
+  return language.toLowerCase();
+};
+
+const loadGrammars = createGrammarLoader();
+const highlights = new Map();
+const noMatch = { indices: [[Infinity, Infinity]] };
+
+const themeCategories = new Set([
+  "anchor", "animation", "at-rule", "attribute-name", "attribute-value",
+  "boolean", "character-entity", "comment", "constant", "decorator",
+  "deleted", "doctype", "entity", "function", "important", "inserted",
+  "interpolation", "key", "keyword", "link", "numeric", "operator",
+  "property", "punctuation", "quote", "raw", "regexp", "section",
+  "selector", "storage", "string", "support", "symbol", "tag", "type",
+  "variable"
+]);
+
+const entityNameAliases = {
+  class: "type", struct: "type", interface: "type", enum: "type",
+  trait: "type", module: "type", namespace: "type", record: "type",
+  alias: "type", method: "function", macro: "function",
+  constructor: "function", command: "function", label: "constant",
+  "goto-label": "constant", filename: "string", field: "property",
+  member: "property"
+};
+
+const getScopeCategory = scope => {
+  const parts = scope.split(".");
+  const [first, second, third] = parts;
+
+  if (first === "markup") {
+    if (["quote", "inserted", "deleted", "raw"].includes(second)) return second;
+    if (second === "heading") return "section";
+    if (second === "code" || second === "inline") return "raw";
+    if (second === "underline" || second === "link") return "link";
+    if (second === "bold" || second === "italic") return "keyword";
+    if (second === "list") return "punctuation";
+  }
+  if (first === "entity" && second === "name") {
+    if (themeCategories.has(third)) return third;
+    return entityNameAliases[third] || "type";
+  }
+  if (first === "entity" && second === "other") {
+    if (third === "attribute-name") return "attribute-name";
+    if (third === "inherited-class") return "type";
+  }
+  if (scope.startsWith("constant.character.entity")) return "character-entity";
+  if (parts.includes("numeric")) return "numeric";
+  if (first === "support") {
+    if (second === "function") return "function";
+    if (second === "constant") return "constant";
+    if (second === "variable") return "variable";
+    if (scope.startsWith("support.type.property-name")) return "property";
+    return "support";
+  }
+  if (parts.includes("attribute-value")) return "attribute-value";
+  if (scope.startsWith("string.other.link")) return "link";
+  if (parts.includes("preprocessor")) return "keyword";
+
+  for (const part of [
+    "doctype", "at-rule", "important", "regexp", "boolean",
+    "symbol", "operator", "attribute-name"
+  ]) {
+    if (parts.includes(part)) return part;
+  }
+
+  if ([
+    "comment", "string", "constant", "storage", "keyword",
+    "variable", "punctuation", "entity", "support"
+  ].includes(first)) return first;
+};
+
+const getCategory = scope => {
+  if (!scope) return;
+  if (!scope.includes(" ")) return getScopeCategory(scope);
+  const tokens = scope.split(/\s+/);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const cat = getScopeCategory(tokens[i]);
+    if (cat) return cat;
+  }
+};
+
+const findNode = (textNodes, offset, isEnd) => {
+  let low = 0;
+  let high = textNodes.length - 1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    const item = textNodes[mid];
+    if (isEnd ? (offset > item.start && offset <= item.end) : (offset >= item.start && offset < item.end)) {
+      return [item.node, offset - item.start];
+    }
+    if (offset <= item.start) {
+      high = mid - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+  const fallback = isEnd ? textNodes.at(-1) : textNodes[0];
+  return [fallback.node, isEnd ? fallback.node.data.length : 0];
+};
+
+const addRange = (textNodes, start, end, scope) => {
+  const category = getCategory(scope);
+  if (!category || start === end) return;
+
+  const [startNode, startOffset] = findNode(textNodes, start, false);
+  const [endNode, endOffset] = findNode(textNodes, end, true);
+
+  const range = new Range();
+  range.setStart(startNode, startOffset);
+  range.setEnd(endNode, endOffset);
+
+  if (!highlights.has(category)) highlights.set(category, new Highlight());
+  highlights.get(category).add(range);
+};
+
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const expandEnd = (pattern, beginMatch) => pattern.replace(/\\(\d+)/g, (reference, index) => {
+  return beginMatch[index] === undefined ? reference : escapeRegex(beginMatch[index]);
+});
+
+const getRules = rule => {
+  if (!rule) return [];
+  if (Array.isArray(rule)) return rule;
+
+  if (rule.match || rule.begin || rule.include) return [rule];
+  return rule.patterns || [];
+};
+
+const compileRegex = (pattern, flags) => {
+  try {
+    return new RegExp(pattern, flags);
+  } catch {
+    return null;
+  }
+};
+
+const highlightAll = async ({
+  root = document,
+  selector = "[data-language], pre.highlight, code.highlight, pre > code",
+  languageAliases
+} = {}) => {
+  const elements = [...root.querySelectorAll(selector)];
+  const codeBlocks = elements.filter(el => {
+    if (el.tagName === "PRE" && el.querySelector(":scope > code")) return false;
+    const language = normalizeLanguage(getLanguage(el), languageAliases);
+    return language && language !== "none";
+  });
+  const languages = codeBlocks.map(codeBlock =>
+    normalizeLanguage(getLanguage(codeBlock), languageAliases)
+  );
+  const grammars = await loadGrammars(languages);
+  const regexes = new Map();
+  let matches = new Map();
+
+  highlights.forEach((ranges, category) => {
+    if (CSS.highlights.get(category) === ranges) CSS.highlights.delete(category);
+    ranges.clear();
+  });
+
+  const exec = (pattern, text, start, end, anchor = 0) => {
+    if (/(?:^|[^\\])(?:\\\\)*\\G/.test(pattern)) {
+      let entry = regexes.get(pattern);
+      if (!entry) {
+        const atPat = pattern
+          .replace(/((?:^|[^\\])(?:\\\\)*)\(\?(?:<!|!)\\G\)/g, "$1(?!)")
+          .replace(/((?:^|[^\\])(?:\\\\)*)\\G/g, "$1");
+        const afterPat = pattern.replace(/((?:^|[^\\])(?:\\\\)*)\\G/g, "$1(?!)");
+        entry = {
+          at: compileRegex(atPat, "dym"),
+          after: compileRegex(afterPat, "dgm")
+        };
+        regexes.set(pattern, entry);
+      }
+      if (start === anchor && entry.at) {
+        entry.at.lastIndex = anchor;
+        const m = entry.at.exec(text);
+        if (m && m.indices[0][0] < end && m.indices[0][1] <= end) return m;
+      }
+      if (entry.after) {
+        const searchStart = start <= anchor ? anchor + 1 : start;
+        if (searchStart < end) {
+          entry.after.lastIndex = searchStart;
+          const m = entry.after.exec(text);
+          if (m && m.indices[0][0] < end && m.indices[0][1] <= end) return m;
+        }
+      }
+      return null;
+    }
+
+    let match = matches.get(pattern);
+
+    if (!match || match.indices[0][0] < start) {
+      if (!regexes.has(pattern)) regexes.set(pattern, compileRegex(pattern, "dgm"));
+      const regex = regexes.get(pattern);
+      if (!regex) {
+        matches.set(pattern, noMatch);
+        return null;
+      }
+      regex.lastIndex = start;
+      match = regex.exec(text) || noMatch;
+      matches.set(pattern, match);
+    }
+
+    return match.indices[0][0] < end && match.indices[0][1] <= end
+      ? match
+      : null;
+  };
+
+  const resolveInclude = (include, grammar, baseGrammar) => {
+    if (include === "$self") return { grammar, rules: grammar.patterns };
+    if (include === "$base") return { grammar: baseGrammar, rules: baseGrammar.patterns };
+
+    if (include[0] === "#") {
+      return { grammar, rules: getRules(grammar.repository?.[include.slice(1)]) };
+    }
+
+    const [scopeName, repositoryName] = include.split("#");
+    const includedGrammar = grammars.scopes.get(scopeName);
+    if (!includedGrammar) return null;
+
+    return {
+      grammar: includedGrammar,
+      rules: repositoryName
+        ? getRules(includedGrammar.repository?.[repositoryName])
+        : includedGrammar.patterns
+    };
+  };
+
+  const expandRules = (rules, grammar, baseGrammar, activeIncludes = new Set()) => {
+    const expanded = [];
+
+    rules.forEach(rule => {
+      if (rule.include) {
+        const includeKey = `${grammar.scopeName}:${rule.include}`;
+        if (activeIncludes.has(includeKey)) return;
+
+        const included = resolveInclude(rule.include, grammar, baseGrammar);
+        if (!included) return;
+
+        const nestedIncludes = new Set(activeIncludes);
+        nestedIncludes.add(includeKey);
+        expanded.push(...expandRules(included.rules, included.grammar, baseGrammar, nestedIncludes));
+        return;
+      }
+
+      if (rule.match || (rule.begin && rule.end)) {
+        expanded.push({ grammar, rule });
+      } else if (rule.patterns) {
+        expanded.push(...expandRules(rule.patterns, grammar, baseGrammar, activeIncludes));
+      }
+    });
+
+    return expanded;
+  };
+
+  const nextRule = (text, contexts, start, end, anchor) => {
+    let winner = null;
+
+    contexts.forEach(context => {
+      const pattern = context.rule.match || context.rule.begin;
+      const match = exec(pattern, text, start, end, anchor);
+      if (!match) return;
+
+      if (!winner || match.indices[0][0] < winner.match.indices[0][0]) {
+        winner = { ...context, match };
+      }
+    });
+
+    return winner;
+  };
+
+  const addCaptures = (text, textNodes, match, captures, grammar, baseGrammar, depth) => {
+    if (!captures) return;
+    Object.entries(captures).forEach(([index, capture]) => {
+      const offsets = match.indices[+index];
+      if (!offsets) return;
+      if (capture.name) addRange(textNodes, ...offsets, capture.name);
+      if (capture.patterns && offsets[0] < offsets[1]) {
+        scanRegion(text, textNodes, capture.patterns, offsets[0], offsets[1], grammar, baseGrammar, null, depth + 1);
+      }
+    });
+  };
+
+  const scanRegion = (text, textNodes, rules, start, end, grammar, baseGrammar = grammar, closing = null, depth = 0) => {
+    if (depth > 64) return { contentEnd: end, end, match: null };
+    const contexts = expandRules(rules, grammar, baseGrammar);
+    let cursor = start;
+
+    while (cursor < end) {
+      const candidate = nextRule(text, contexts, cursor, end, start);
+      const endMatch = closing ? exec(closing.pattern, text, cursor, end, start) : null;
+      const candidateStart = candidate?.match.indices[0][0] ?? Infinity;
+      const endStart = endMatch?.indices[0][0] ?? Infinity;
+
+      if (endMatch && (endStart < candidateStart || (endStart === candidateStart && !closing?.applyEndPatternLast))) {
+        return { contentEnd: endStart, end: endMatch.indices[0][1], match: endMatch };
+      }
+
+      if (!candidate) return { contentEnd: end, end, match: null };
+
+      const { rule, match, grammar: ruleGrammar } = candidate;
+      if (rule.match) {
+        if (rule.name) addRange(textNodes, ...match.indices[0], rule.name);
+        addCaptures(text, textNodes, match, rule.captures, ruleGrammar, baseGrammar, depth);
+        cursor = match.indices[0][1] > cursor ? match.indices[0][1] : cursor + 1;
+        continue;
+      }
+
+      const nested = scanRegion(
+        text,
+        textNodes,
+        rule.patterns || [],
+        match.indices[0][1],
+        end,
+        ruleGrammar,
+        baseGrammar,
+        { pattern: expandEnd(rule.end, match), applyEndPatternLast: rule.applyEndPatternLast },
+        depth + 1
+      );
+
+      if (rule.name) addRange(textNodes, match.indices[0][0], nested.end, rule.name);
+      if (rule.contentName) addRange(textNodes, match.indices[0][1], nested.contentEnd, rule.contentName);
+      addCaptures(text, textNodes, match, rule.beginCaptures || rule.captures, ruleGrammar, baseGrammar, depth);
+      if (nested.match) addCaptures(text, textNodes, nested.match, rule.endCaptures || rule.captures, ruleGrammar, baseGrammar, depth);
+
+      cursor = nested.end > cursor ? nested.end : cursor + 1;
+    }
+
+    return { contentEnd: end, end, match: null };
+  };
+
+  codeBlocks.forEach((codeBlock, index) => {
+    const language = languages[index];
+    if (!language || language === "none") return;
+    const grammar = grammars.languages[language];
+    if (!grammar) return;
+
+    codeBlock.normalize();
+
+    const walker = document.createTreeWalker(codeBlock, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let text = "";
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.data.length === 0) continue;
+      textNodes.push({
+        node: n,
+        start: text.length,
+        end: text.length + n.data.length,
+      });
+      text += n.data;
+    }
+
+    if (!textNodes.length) return;
+
+    matches = new Map();
+
+    scanRegion(text, textNodes, grammar.patterns, 0, text.length, grammar);
+  });
+
+  highlights.forEach((ranges, category) => {
+    if (ranges.size) CSS.highlights.set(category, ranges);
+  });
+
+  return codeBlocks;
+};
+
+document.addEventListener("syntax-highlight", () => highlightAll());
+highlightAll();
+}
+</script>
 <script>/* Boilerplate: script-ref-hints */
 "use strict";
 {
 let refsData = {
 "#abstract-opdef-erroruuid": {"displayText":"errorUUID","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"errorUUID","type":"abstract-op","url":"#abstract-opdef-erroruuid"},
-"#batterydevice": {"displayText":"batterydevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"batterydevice","type":"dfn","url":"#batterydevice"},
+"#batterydevice": {"displayText":"BatteryDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"batterydevice","type":"dfn","url":"#batterydevice"},
 "#callbackdef-bluetoothmanualchoosereventscallback": {"displayText":"BluetoothManualChooserEventsCallback","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"BluetoothManualChooserEventsCallback","type":"callback","url":"#callbackdef-bluetoothmanualchoosereventscallback"},
 "#dom-eventsender-keydown": {"displayText":"keyDown(code)","export":true,"for_":["EventSender"],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"keyDown(code)","type":"method","url":"#dom-eventsender-keydown"},
 "#dom-eventsender-keydown-code-code": {"displayText":"code","export":true,"for_":["EventSender/keyDown(code)"],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"code","type":"argument","url":"#dom-eventsender-keydown-code-code"},
@@ -1870,15 +2282,19 @@ let refsData = {
 "#dom-testrunner-setbluetoothmockdataset": {"displayText":"setBluetoothMockDataSet(dataSetName)","export":true,"for_":["TestRunner"],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"setBluetoothMockDataSet(dataSetName)","type":"method","url":"#dom-testrunner-setbluetoothmockdataset"},
 "#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname": {"displayText":"dataSetName","export":true,"for_":["TestRunner/setBluetoothMockDataSet(dataSetName)"],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"dataSetName","type":"argument","url":"#dom-testrunner-setbluetoothmockdataset-datasetname-datasetname"},
 "#eventsender": {"displayText":"EventSender","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"EventSender","type":"interface","url":"#eventsender"},
-"#failinggattoperationsdevice": {"displayText":"failinggattoperationsdevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"failinggattoperationsdevice","type":"dfn","url":"#failinggattoperationsdevice"},
-"#genericaccessdevice": {"displayText":"genericaccessdevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"genericaccessdevice","type":"dfn","url":"#genericaccessdevice"},
-"#glucosedevice": {"displayText":"glucosedevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"glucosedevice","type":"dfn","url":"#glucosedevice"},
-"#heartratedevice": {"displayText":"heartratedevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"heartratedevice","type":"dfn","url":"#heartratedevice"},
+"#failinggattoperationsdevice": {"displayText":"FailingGATTOperationsDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"failinggattoperationsdevice","type":"dfn","url":"#failinggattoperationsdevice"},
+"#genericaccessdevice": {"displayText":"GenericAccessDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"genericaccessdevice","type":"dfn","url":"#genericaccessdevice"},
+"#glucosedevice": {"displayText":"GlucoseDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"glucosedevice","type":"dfn","url":"#glucosedevice"},
+"#heartratedevice": {"displayText":"HeartRateDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"heartratedevice","type":"dfn","url":"#heartratedevice"},
 "#manual-chooser": {"displayText":"manual chooser","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"manual chooser","type":"dfn","url":"#manual-chooser"},
-"#missingcharacteristicgenericaccessdevice": {"displayText":"missingcharacteristicgenericaccessdevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingcharacteristicgenericaccessdevice","type":"dfn","url":"#missingcharacteristicgenericaccessdevice"},
-"#missingdescriptorgenericaccessdevice": {"displayText":"missingdescriptorgenericaccessdevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingdescriptorgenericaccessdevice","type":"dfn","url":"#missingdescriptorgenericaccessdevice"},
-"#missingservicegenericaccessdevice": {"displayText":"missingservicegenericaccessdevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingservicegenericaccessdevice","type":"dfn","url":"#missingservicegenericaccessdevice"},
+"#missingcharacteristicgenericaccessdevice": {"displayText":"MissingCharacteristicGenericAccessDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingcharacteristicgenericaccessdevice","type":"dfn","url":"#missingcharacteristicgenericaccessdevice"},
+"#missingdescriptorgenericaccessdevice": {"displayText":"MissingDescriptorGenericAccessDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingdescriptorgenericaccessdevice","type":"dfn","url":"#missingdescriptorgenericaccessdevice"},
+"#missingservicegenericaccessdevice": {"displayText":"MissingServiceGenericAccessDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"missingservicegenericaccessdevice","type":"dfn","url":"#missingservicegenericaccessdevice"},
 "#testrunner": {"displayText":"TestRunner","export":true,"for_":[],"level":"1","normative":true,"shortname":"testing-web-bluetooth","spec":"testing-web-bluetooth-1","status":"local","text":"TestRunner","type":"interface","url":"#testrunner"},
+"https://bluetooth.spec.whatwg.org/#dom-bluetooth-requestdevice": {"displayText":"requestDevice()","export":true,"for_":["Bluetooth"],"level":"1","normative":true,"shortname":"bluetooth","spec":"bluetooth","status":"current","text":"requestDevice()","type":"method","url":"https://bluetooth.spec.whatwg.org/#dom-bluetooth-requestdevice"},
+"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id": {"displayText":"id","export":true,"for_":["BluetoothDevice"],"level":"1","normative":false,"shortname":"bluetooth","spec":"bluetooth","status":"current","text":"id","type":"attribute","url":"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-id"},
+"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-name": {"displayText":"name","export":true,"for_":["BluetoothDevice"],"level":"1","normative":false,"shortname":"bluetooth","spec":"bluetooth","status":"current","text":"name","type":"attribute","url":"https://bluetooth.spec.whatwg.org/#dom-bluetoothdevice-name"},
+"https://bluetooth.spec.whatwg.org/#valid-uuid": {"displayText":"valid UUID","export":false,"for_":[],"level":"1","normative":true,"shortname":"bluetooth","spec":"bluetooth","status":"current","text":"valid uuid","type":"dfn","url":"https://bluetooth.spec.whatwg.org/#valid-uuid"},
 "https://developer.bluetooth.org/gatt/characteristics/Pages/CharacteristicViewer.aspx?u=org.bluetooth.characteristic.gap.device_name.xml#": {"displayText":"org.bluetooth.characteristic.gap.device_name","export":true,"for_":[],"level":"","normative":true,"shortname":"bluetooth-assigned","spec":"bluetooth-assigned","status":"anchor-block","text":"org.bluetooth.characteristic.gap.device_name","type":"enum","url":"https://developer.bluetooth.org/gatt/characteristics/Pages/CharacteristicViewer.aspx?u=org.bluetooth.characteristic.gap.device_name.xml#"},
 "https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_extended_properties.xml#": {"displayText":"org.bluetooth.descriptor.gatt.characteristic_extended_properties","export":true,"for_":[],"level":"","normative":true,"shortname":"bluetooth-assigned","spec":"bluetooth-assigned","status":"anchor-block","text":"org.bluetooth.descriptor.gatt.characteristic_extended_properties","type":"enum","url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_extended_properties.xml#"},
 "https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_user_description.xml#": {"displayText":"org.bluetooth.descriptor.gatt.characteristic_user_description","export":true,"for_":[],"level":"","normative":true,"shortname":"bluetooth-assigned","spec":"bluetooth-assigned","status":"anchor-block","text":"org.bluetooth.descriptor.gatt.characteristic_user_description","type":"enum","url":"https://developer.bluetooth.org/gatt/descriptors/Pages/DescriptorViewer.aspx?u=org.bluetooth.descriptor.gatt.characteristic_user_description.xml#"},
@@ -1889,10 +2305,6 @@ let refsData = {
 "https://dom.spec.whatwg.org/#concept-event-fire": {"displayText":"fire an event","export":true,"for_":[],"level":"1","normative":true,"shortname":"dom","spec":"dom","status":"current","text":"fire an event","type":"dfn","url":"https://dom.spec.whatwg.org/#concept-event-fire"},
 "https://html.spec.whatwg.org/multipage/dom.html#the-body-element-2": {"displayText":"the body element","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"the body element","type":"dfn","url":"https://html.spec.whatwg.org/multipage/dom.html#the-body-element-2"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#window": {"displayText":"Window","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"Window","type":"interface","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
-"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetooth-requestdevice": {"displayText":"requestDevice()","export":true,"for_":["Bluetooth"],"level":"1","normative":true,"shortname":"web-bluetooth","spec":"web-bluetooth","status":"current","text":"requestDevice()","type":"method","url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetooth-requestdevice"},
-"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id": {"displayText":"id","export":true,"for_":["BluetoothDevice"],"level":"1","normative":false,"shortname":"web-bluetooth","spec":"web-bluetooth","status":"current","text":"id","type":"attribute","url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-id"},
-"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-name": {"displayText":"name","export":true,"for_":["BluetoothDevice"],"level":"1","normative":false,"shortname":"web-bluetooth","spec":"web-bluetooth","status":"current","text":"name","type":"attribute","url":"https://webbluetoothcg.github.io/web-bluetooth/#dom-bluetoothdevice-name"},
-"https://webbluetoothcg.github.io/web-bluetooth/#valid-uuid": {"displayText":"valid UUID","export":false,"for_":[],"level":"1","normative":true,"shortname":"web-bluetooth","spec":"web-bluetooth","status":"current","text":"valid uuid","type":"dfn","url":"https://webbluetoothcg.github.io/web-bluetooth/#valid-uuid"},
 "https://webidl.spec.whatwg.org/#Exposed": {"displayText":"Exposed","export":true,"for_":[],"level":"1","normative":true,"shortname":"webidl","spec":"webidl","status":"current","text":"Exposed","type":"extended-attribute","url":"https://webidl.spec.whatwg.org/#Exposed"},
 "https://webidl.spec.whatwg.org/#SecureContext": {"displayText":"SecureContext","export":true,"for_":[],"level":"1","normative":true,"shortname":"webidl","spec":"webidl","status":"current","text":"SecureContext","type":"extended-attribute","url":"https://webidl.spec.whatwg.org/#SecureContext"},
 "https://webidl.spec.whatwg.org/#idl-DOMString": {"displayText":"DOMString","export":true,"for_":[],"level":"1","normative":true,"shortname":"webidl","spec":"webidl","status":"current","text":"DOMString","type":"interface","url":"https://webidl.spec.whatwg.org/#idl-DOMString"},
@@ -1941,7 +2353,7 @@ function mkRefHint(link, ref) {
         class: "ref-hint",
         id: `ref-hint-for-${safeUrl}`,
         "data-for": url,
-        "aria-labelled-by": `ref-hint-for-${safeUrl}`,
+        "aria-label": `Reference details for ${ref.displayText}`,
     },
         mk.ul({},
             dfnTextElements,
