@@ -18,7 +18,7 @@ Group: web-bluetooth-cg
 !Participate: <a href="mailto:public-web-bluetooth@w3.org">public-web-bluetooth@w3.org</a> (<a href="https://lists.w3.org/Archives/Public/public-web-bluetooth/" rel="discussion">archives</a>)
 !Participate: <a href="irc://irc.w3.org:6665/#web-bluetooth">IRC: #web-bluetooth on W3C's IRC</a>
 
-Markup Shorthands: css no, markdown yes
+Markup Shorthands: css no, markdown yes, markdown-blockquotes yes
 </pre>
 
 <pre class=biblio>
@@ -5054,7 +5054,7 @@ from Company Identifier Code to a list of {{BluetoothDataFilterInit}}, or an err
 produced by the following algorithm:
 
 1. Fetch |url|, and let |contents| be its body, decoded as UTF-8.
-1. Let |lines| be the result of invoking {{String/split(separator, limit)}} on |contents| with separator `'\n'`.
+1. Let |lines| be the result of invoking {{String/split()}} on |contents| with separator `'\n'`.
 1. Let |result| be an empty map.
 1. For each |line| in |lines|, do the following sub-steps:
     1. If |line| is empty or its first character is `'#'`, continue to the next line.
@@ -5367,7 +5367,7 @@ A `bluetooth.ScanRecord` represents data of the advertisement packet sent by a [
 ### Errors ### {#bidi-errors}
 
 This specification extends the set of [=error codes=] from
-[[WEBDRIVER-BIDI|WebDriver BiDi]] with the following additional codes:
+[[WebDriver-BiDi|WebDriver BiDi]] with the following additional codes:
 
 <dl>
   <dt><dfn>no such device</dfn>
