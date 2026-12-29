@@ -7,7 +7,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://webbluetoothcg.github.io/web-bluetooth/" rel="canonical">
-  <meta content="7ad09c398cbf3e406a9a48e442550089f382c388" name="revision">
+  <meta content="bb753761be5f7347668f43b2a7a13263cca15443" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -987,7 +987,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
 </p>
    <h1 class="no-ref p-name" id="title">Web Bluetooth</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#CG-DRAFT">Draft Community Group Report</a>,
-    <time class="dt-updated" datetime="2026-12-28">28 December 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-29">29 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -4103,7 +4103,7 @@ the UA MUST perform the following steps:
      <li data-md>
       <p>If
   <code><var>deviceObj</var>.gatt.<code class="idl"><a data-link-type="idl" href="#dom-bluetoothremotegattserver-connected" id="ref-for-dom-bluetoothremotegattserver-connected①">connected</a></code></code>
-  is <code>false</code>, return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#a-promise-rejected-with" id="ref-for-a-promise-rejected-with⑤">a promise rejected with</a> with a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#networkerror" id="ref-for-networkerror">NetworkError</a></code>
+  is <code>false</code>, return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#a-promise-rejected-with" id="ref-for-a-promise-rejected-with⑤">a promise rejected with</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#networkerror" id="ref-for-networkerror">NetworkError</a></code>
   and abort these steps.</p>
      <li data-md>
       <p>If <a data-link-type="dfn" href="#represented" id="ref-for-represented">Represented</a>(<var>attribute</var>) is <code>null</code>, return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#a-promise-rejected-with" id="ref-for-a-promise-rejected-with⑥">a promise rejected
@@ -6477,8 +6477,8 @@ To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="parse-an-adver
 <a href="https://github.com/WebBluetoothCG/registries">
   https://github.com/WebBluetoothCG/registries</a> repository
 to restrict the set of GATT attributes and manufacturer data a website can access.</p>
-   <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="valid-company-identifier-string">valid company identifier string</dfn> is a seqeunce of <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ascii-lower-hex-digit" id="ref-for-ascii-lower-hex-digit①">ascii lower hex digit</a> that its length
-is bigger than <code>0</code> and less than <code>5</code>. The official list of company identifies can be found on
+   <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="valid-company-identifier-string">valid company identifier string</dfn> is a sequence of one to four <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ascii-lower-hex-digit" id="ref-for-ascii-lower-hex-digit①">ASCII lower hex digit</a>s.
+The official list of company identifiers can be found on
 <a href="https://www.bluetooth.com/specifications/assigned-numbers/">Bluetooth Assigned Numbers website</a>.</p>
    <div class="algorithm" data-algorithm="parsing the manufacturer data blocklist">
     
@@ -6689,8 +6689,8 @@ is an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-map" 
 <a data-link-type="dfn" href="#simulated-gatt-characteristic" id="ref-for-simulated-gatt-characteristic①">simulated GATT characteristic</a> and are known-present in the <a data-link-type="dfn" href="#bluetooth-cache-bluetooth-cache" id="ref-for-bluetooth-cache-bluetooth-cache⑦">Bluetooth cache</a>.</p>
    <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="simulated-gatt-descriptor">simulated GATT descriptor</dfn> is a software defined <a data-link-type="dfn" href="#descriptor" id="ref-for-descriptor⑨">Descriptor</a> that belongs to a
 <a data-link-type="dfn" href="#simulated-gatt-characteristic" id="ref-for-simulated-gatt-characteristic②">simulated GATT characteristic</a>, has a property of <a data-link-type="dfn" href="#uuid" id="ref-for-uuid①⑤">UUID</a>, and is known-present in the <a data-link-type="dfn" href="#bluetooth-cache-bluetooth-cache" id="ref-for-bluetooth-cache-bluetooth-cache⑧">Bluetooth cache</a>.</p>
-   <p class="issue" id="issue-194ad560"><a class="self-link" href="#issue-194ad560"></a> CDDL snippetes use the "text" type instead of
-"browsingContext.BrowsingContext" to allow indepedent programmatic
+   <p class="issue" id="issue-fb1d760c"><a class="self-link" href="#issue-fb1d760c"></a> CDDL snippets use the "text" type instead of
+"browsingContext.BrowsingContext" to allow independent programmatic
 processing of CDDL snippets. Currently, other modules cannot be
 referenced.</p>
    <h3 class="heading settled" data-level="12.1" id="bluetooth-bidi-definitions"><span class="secno">12.1. </span><span class="content">Definitions</span><a class="self-link" href="#bluetooth-bidi-definitions"></a></h3>
@@ -10337,10 +10337,10 @@ should not implement this method. <a href="https://github.com/WebBluetoothCG/web
    <div class="issue"> Implementations may be able to avoid this <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#networkerror">NetworkError</a></code>,
   but for now sites need to serialize their use of this API
   and/or give the user a way to retry failed operations. <a href="https://github.com/WebBluetoothCG/web-bluetooth/issues/188">[Issue #188]</a> <a class="issue-return" href="#issue-fc129a5e⑤" title="Jump to section">↵</a></div>
-   <div class="issue"> CDDL snippetes use the "text" type instead of
-"browsingContext.BrowsingContext" to allow indepedent programmatic
+   <div class="issue"> CDDL snippets use the "text" type instead of
+"browsingContext.BrowsingContext" to allow independent programmatic
 processing of CDDL snippets. Currently, other modules cannot be
-referenced. <a class="issue-return" href="#issue-194ad560" title="Jump to section">↵</a></div>
+referenced. <a class="issue-return" href="#issue-fb1d760c" title="Jump to section">↵</a></div>
    <div class="issue"> Inserting data into variables from another algorithm is not well defined. The <a data-link-type="dfn" href="#scan-for-devices">scan for devices</a> algorithm needs to define asynchronous device discovery in order to match implementations. <a class="issue-return" href="#issue-b03e08fb" title="Jump to section">↵</a></div>
   </div>
   <details class="mdn-anno unpositioned" data-anno-for="eventdef-bluetooth-availabilitychanged" data-mdn="v1|API/Bluetooth/availabilitychanged_event|1|-,-,56,@!,79,@?,-,@-,@-,-,@!,@-,@-,">
