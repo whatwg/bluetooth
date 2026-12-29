@@ -25,7 +25,7 @@ Status Text:
   </div>
 Markup Shorthands: css no, markdown yes
 Link Defaults: html (dfn) trusted event/the body element
-Link Defaults: web-bluetooth (dfn) valid uuid
+Link Defaults: bluetooth (dfn) valid uuid
 </pre>
 <pre class="biblio">
 {

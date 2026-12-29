@@ -61,7 +61,7 @@ spec: html
 spec: webidl
     type: dfn
         text: resolve
-spec:web-bluetooth
+spec:bluetooth
     type: dfn
         text: read only arraybuffer
     type: permission
