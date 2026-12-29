@@ -18,7 +18,7 @@ Group: web-bluetooth-cg
 !Participate: <a href="mailto:public-web-bluetooth@w3.org">public-web-bluetooth@w3.org</a> (<a href="https://lists.w3.org/Archives/Public/public-web-bluetooth/" rel="discussion">archives</a>)
 !Participate: <a href="irc://irc.w3.org:6665/#web-bluetooth">IRC: #web-bluetooth on W3C's IRC</a>
 
-Markup Shorthands: css no, markdown yes
+Markup Shorthands: css no, markdown yes, markdown-blockquotes yes
 </pre>
 
 <pre class=biblio>
@@ -246,6 +246,10 @@ a website would use code like the following:
     chosenHeartRateService = service;
     return Promise.all([
       service.<a idl for="BluetoothRemoteGATTService" lt="getCharacteristic()">getCharacteristic</a>(<a idl lt="body_sensor_location">'body_sensor_location'</a>)
+        .catch(error => {
+          if (error.name === "NotFoundError") return null;
+          throw error;
+        })
         .then(handleBodySensorLocationCharacteristic),
       service.<a idl for="BluetoothRemoteGATTService" lt="getCharacteristic()">getCharacteristic</a>(<a idl lt="heart_rate_measurement">'heart_rate_measurement'</a>)
         .then(handleHeartRateMeasurementCharacteristic),
@@ -1486,10 +1490,10 @@ steps:
     <pre highlight="js">
     {
       name: "bluetooth",
-      filters: <var>uuidFilters</var>
+      filters: <var>uuidFilters</var>,
       optionalServices: <var>optionalServiceUUIDs</var>,
-      optionalManufacturerData: <var>optionalManufacturerData</var>
-      acceptAllDevices: <var>filters</var> !== null,
+      optionalManufacturerData: <var>optionalManufacturerData</var>,
+      acceptAllDevices: <var>filters</var> === null,
     }
     </pre>
 1. Let |state| be |descriptor|'s <a>permission state</a>.
@@ -2071,7 +2075,7 @@ navigator.permissions.<a idl for="Permissions" lt="query()">query</a>({name: "bl
 
   // Bluetooth is blocked, listen for change in PermissionStatus.
   status.onchange = () => {
-    if (this.state !== 'denied') checkAvailability();
+    if (status.state !== 'denied') checkAvailability();
   };
 });
 </pre>
@@ -3933,8 +3937,11 @@ promise</a> <var>promise</var> and run the following steps <a>in parallel</a>:
 
 1. Let |global| be [=this=]'s [=relevant global object=].
 1. Let |characteristic| be <code>this.{{[[representedCharacteristic]]}}</code>.
-1. If |characteristic| is `null`, return <a>a promise rejected with</a> an
-    {{InvalidStateError}} and abort these steps.
+1. If |characteristic| is `null`:
+    1. [=Queue a global task=] on the [=Bluetooth task source=] given [=this=]'s
+        [=relevant global object=] to [=reject=] |promise| with an
+        "{{InvalidStateError}}" {{DOMException}}.
+    1. Abort these steps.
 1. If <var>characteristic</var>'s <a>active notification context set</a>
     contains {{Navigator/bluetooth|navigator.bluetooth}}, remove it.
     1. If |global|'s [=Window/navigable=]'s
@@ -5048,7 +5055,7 @@ from Company Identifier Code to a list of {{BluetoothDataFilterInit}}, or an err
 produced by the following algorithm:
 
 1. Fetch |url|, and let |contents| be its body, decoded as UTF-8.
-1. Let |lines| be the result of invoking {{String/split(separator, limit)}} on |contents| with separator `'\n'`.
+1. Let |lines| be the result of invoking {{String/split()}} on |contents| with separator `'\n'`.
 1. Let |result| be an empty map.
 1. For each |line| in |lines|, do the following sub-steps:
     1. If |line| is empty or its first character is `'#'`, continue to the next line.
@@ -5361,7 +5368,7 @@ A `bluetooth.ScanRecord` represents data of the advertisement packet sent by a [
 ### Errors ### {#bidi-errors}
 
 This specification extends the set of [=error codes=] from
-[[WEBDRIVER-BIDI|WebDriver BiDi]] with the following additional codes:
+[[WebDriver-BiDi|WebDriver BiDi]] with the following additional codes:
 
 <dl>
   <dt><dfn>no such device</dfn>
@@ -5583,7 +5590,11 @@ The [=remote end steps=] with command parameters |params| are:
 1. Let |simulatedBluetoothDevice| be a new [=simulated Bluetooth device=].
 1. Set |simulatedBluetoothDevice|'s name to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"name"^}].
 1. Set |simulatedBluetoothDevice|'s address to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"address"^}].
-1. Set |simulatedBluetoothDevice|'s <a>manufacturer specific data</a> to the output of [=forgiving-base64 decode=] performed on |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"manufacturerData"^}].
+1. Set |simulatedBluetoothDevice|'s <a>manufacturer specific data</a> to the data represented by
+    |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"manufacturerData"^}],
+    using each entry's {^bluetooth.BluetoothManufacturerData/key^} as the company identifier code
+    and the result of [=forgiving-base64 decode=] applied to that entry's
+    {^bluetooth.BluetoothManufacturerData/data^} as the corresponding data.
 1. Set |simulatedBluetoothDevice|'s <a>service UUIDs</a> to |params|[{^bluetooth.SimulatePreconnectedPeripheralParameters/"knownServiceUuids"^}].
 1. Set |deviceMapping|[|deviceAddress|] to |simulatedBluetoothDevice|.
 1. Return [=success=] with data `null`.
@@ -5715,6 +5726,7 @@ The [=remote end steps=] with command parameters |params| are:
 1. If |simulatedDeviceInstance|.{{[[gatt]]}}.{{[[automatedGATTConnectionResponse]]}} is `"expected"`,
     set |simulatedDeviceInstance|.{{[[gatt]]}}.{{[[automatedGATTConnectionResponse]]}} to |params|[{^bluetooth.SimulateGattConnectionResponseParameters/"code"^}].
 1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
+1. Return [=success=] with data `null`.
 
 </div>
 
@@ -5771,6 +5783,7 @@ The [=remote end steps=] with command parameters |params| are:
       respond to a GATT connection attempt.
     </div>
 1. Otherwise, <a>clean up the disconnected device</a> |simulatedDeviceInstance|.
+1. Return [=success=] with data `null`.
 
 </div>
 
@@ -6041,15 +6054,15 @@ The [=remote end steps=] with command parameters |params| are:
             |characteristic|.{{[[automatedCharacteristicReadResponseData]]}} to [=a copy of the bytes held=]
             by |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"data"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
-    1. If |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"write"^}, run the following steps:
+    1. Otherwise, if |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"write"^}, run the following steps:
         1. If |characteristic|.{{[[automatedCharacteristicWriteResponse]]}} is `expected`,
             set |characteristic|.{{[[automatedCharacteristicWriteResponse]]}} to |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"code"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
-    1. If |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"subscribe-to-notifications"^}, run the following steps:
+    1. Otherwise, if |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"subscribe-to-notifications"^}, run the following steps:
         1. If |characteristic|.{{[[automatedCharacteristicSubscribeToNotificationsResponse]]}} is `expected`,
             set |characteristic|.{{[[automatedCharacteristicSubscribeToNotificationsResponse]]}} to |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"code"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
-    1. If |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"unsubscribe-from-notifications"^}, run the following steps:
+    1. Otherwise, if |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"type"^}] is {^bluetooth.SimulateCharacteristicResponseParameters/type/"unsubscribe-from-notifications"^}, run the following steps:
         1. If |characteristic|.{{[[automatedCharacteristicUnsubscribeFromNotificationsResponse]]}} is `expected`,
             set |characteristic|.{{[[automatedCharacteristicUnsubscribeFromNotificationsResponse]]}} to |params|[{^bluetooth.SimulateCharacteristicResponseParameters/"code"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
@@ -6231,9 +6244,9 @@ bluetooth.SimulateDescriptorResponseParameters = {
             |descriptor|.{{[[automatedDescriptorReadResponseData]]}} to [=a copy of the bytes held=]
             by |params|[{^bluetooth.SimulateDescriptorResponseParameters/"data"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
-    1. If |params|[{^bluetooth.SimulateDescriptorResponseParameters/"type"^}] is {^bluetooth.SimulateDescriptorResponseParameters/type/"write"^}, run the following steps:
-        1. If |characteristic|.{{[[automatedDescriptorWriteResponse]]}} is `expected`,
-            set |characteristic|.{{[[automatedDescriptorWriteResponse]]}} to |params|[{^bluetooth.SimulateDescriptorResponseParameters/"code"^}].
+    1. Otherwise, if |params|[{^bluetooth.SimulateDescriptorResponseParameters/"type"^}] is {^bluetooth.SimulateDescriptorResponseParameters/type/"write"^}, run the following steps:
+        1. If |descriptor|.{{[[automatedDescriptorWriteResponse]]}} is `expected`,
+            set |descriptor|.{{[[automatedDescriptorWriteResponse]]}} to |params|[{^bluetooth.SimulateDescriptorResponseParameters/"code"^}].
         1. Otherwise, return [=error=] with [=error code=] [=invalid element state=].
     1. Otherwise, return [=error=] with [=error code=] [=invalid argument=].
 
@@ -6265,7 +6278,9 @@ with data for a descriptor read operation by sending the following message:
 <pre highlight="cddl" class="cddl" data-cddl-module="remote-cddl,local-cddl">
 BluetoothEvent = (
   bluetooth.RequestDevicePromptUpdated //
-  bluetooth.GattConnectionAttempted
+  bluetooth.GattConnectionAttempted //
+  bluetooth.CharacteristicEventGenerated //
+  bluetooth.DescriptorEventGenerated
 )
 </pre>
 
