@@ -3000,7 +3000,7 @@ the UA MUST perform the following steps:
     </dl>
 1. If
     <code><var>deviceObj</var>.gatt.{{BluetoothRemoteGATTServer/connected}}</code>
-    is `false`, return <a>a promise rejected with</a> with a {{NetworkError}}
+    is `false`, return <a>a promise rejected with</a> a {{NetworkError}}
     and abort these steps.
 1. If <a>Represented</a>(|attribute|) is `null`, return <a>a promise rejected
     with</a> an {{InvalidStateError}} and abort these steps.
@@ -5044,8 +5044,8 @@ This specification relies on blocklist files in the
   https://github.com/WebBluetoothCG/registries</a> repository
 to restrict the set of GATT attributes and manufacturer data a website can access.
 
-A <dfn>valid company identifier string</dfn> is a seqeunce of <a>ascii lower hex digit</a> that its length
-is bigger than `0` and less than `5`. The official list of company identifies can be found on
+A <dfn>valid company identifier string</dfn> is a sequence of one to four <a>ASCII lower hex digit</a>s.
+The official list of company identifiers can be found on
 <a href="https://www.bluetooth.com/specifications/assigned-numbers/">Bluetooth Assigned Numbers website</a>.
 
 <div algorithm="parsing the manufacturer data blocklist">
@@ -5222,8 +5222,8 @@ is an <a>ordered map</a> of Bluetooth <a>UUID</a> strings to <a>simulated GATT d
 A <dfn>simulated GATT descriptor</dfn> is a software defined [=Descriptor=] that belongs to a
 <a>simulated GATT characteristic</a>, has a property of <a>UUID</a>, and is known-present in the <a>Bluetooth cache</a>.
 
-Issue: CDDL snippetes use the "text" type instead of
-"browsingContext.BrowsingContext" to allow indepedent programmatic
+Issue: CDDL snippets use the "text" type instead of
+"browsingContext.BrowsingContext" to allow independent programmatic
 processing of CDDL snippets. Currently, other modules cannot be
 referenced.
 
