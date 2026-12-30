@@ -3850,7 +3850,7 @@ notifications.
     reads=], return [=a promise rejected with=] a "{{SecurityError}}"
     {{DOMException}}.
 1. If |gatt|.{{BluetoothRemoteGATTServer/connected}} is `false`, return [=a
-    promise rejected with=] with a "{{NetworkError}}" {{DOMException}}.
+    promise rejected with=] a "{{NetworkError}}" {{DOMException}}.
 1. Let |characteristic| be [=this=].{{[[representedCharacteristic]]}}.
 1. If |characteristic| is `null`, return [=a promise rejected with=] an
     "{{InvalidStateError}}" {{DOMException}}.
@@ -3883,7 +3883,7 @@ notifications.
             1. [=Queue a global task=] on the [=Bluetooth task source=] given
                 |global| to [=reject=] |promise| with a "{{NetworkError}}"
                 {{DOMException}} and abort these steps.
-        1. Otherwise, let |success| to be `true`.
+        1. Otherwise, let |success| be `true`.
     1. Otherwise, run the following steps:
         1. If the UA is currently using the Bluetooth system, it MAY [=queue a
             global task=] on the [=Bluetooth task source=] given |global| to
@@ -3910,8 +3910,8 @@ notifications.
               tend to send notifications or indications unconditionally, so this
               specification allows applications to simply subscribe to their messages.
             </div>
-        1. If the procedures were successful, let |success| to be `true`.
-    1. If |success| is `true`, add {{Navigator/bluetooth|navigator.bluetooth}} to|characteristic|'s [=active notification context set=].
+        1. If the procedures were successful, let |success| be `true`.
+    1. If |success| is `true`, add {{Navigator/bluetooth|navigator.bluetooth}} to |characteristic|'s [=active notification context set=].
     1. [=Queue a global task=] on the [=Bluetooth task source=] given |global|
         to perform the following steps:
         1. If |promise| is not in |gatt|.{{[[activeAlgorithms]]}}, [=reject=]
