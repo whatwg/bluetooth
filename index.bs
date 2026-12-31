@@ -1672,8 +1672,8 @@ returned from the following steps:
     |dataPrefix|.
 1. If |mask| is not the same length as |dataPrefix|, throw a {{TypeError}} and
     abort these steps.
-1. Return `{dataPrefix: new Uint8Array(|dataPrefix|), mask: new
-    Uint8Array(|mask|)}`.
+1. Return <code>{dataPrefix: new Uint8Array(|dataPrefix|), mask: new
+    Uint8Array(|mask|)}</code>.
 
 </div>
 
@@ -5029,7 +5029,7 @@ To <dfn>parse an advertising data filter</dfn> from a <a>string</a> |input|, per
         of |prefixMask| as a hexadecimal number.
     1. Append |data| to |dataList|.
     1. Append |mask| to |maskList|.
-    1. Set |prefixIndex| to `|prefixIndex| + 2`.
+    1. Set |prefixIndex| to <code>|prefixIndex| + 2</code>.
 1. Let |result| be a new {{BluetoothDataFilterInit}} dictionary.
 1. Set |result|[{{BluetoothDataFilterInit/dataPrefix}}] to an {{Uint8Array}} constructed with |dataList|.
 1. Set |result|[{{BluetoothDataFilterInit/mask}}] to an {{Uint8Array}} constructed with |maskList|.
