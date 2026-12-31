@@ -7,7 +7,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://webbluetoothcg.github.io/web-bluetooth/" rel="canonical">
-  <meta content="1e184d46adcc8190187acf34b89d91591b0cbb7b" name="revision">
+  <meta content="6826368a4249adb717b0ae904113e111c3ef020b" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -2632,7 +2632,8 @@ returned from the following steps:
       <p>If <var>mask</var> is not the same length as <var>dataPrefix</var>, throw a <code class="idl"><a data-link-type="idl" href="https://tc39.github.io/ecma262/#sec-native-error-types-used-in-this-standard-typeerror" id="ref-for-sec-native-error-types-used-in-this-standard-typeerror①③">TypeError</a></code> and
   abort these steps.</p>
      <li data-md>
-      <p>Return <code>{dataPrefix: new Uint8Array(|dataPrefix|), mask: new     Uint8Array(|mask|)}</code>.</p>
+      <p>Return <code>{dataPrefix: new Uint8Array(<var>dataPrefix</var>), mask: new
+  Uint8Array(<var>mask</var>)}</code>.</p>
     </ol>
    </div>
    <div class="algorithm" data-algorithm="scanning for Bluetooth devices">
@@ -6460,7 +6461,7 @@ To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="parse-an-adver
        <li data-md>
         <p>Append <var>mask</var> to <var>maskList</var>.</p>
        <li data-md>
-        <p>Set <var>prefixIndex</var> to <code>|prefixIndex| + 2</code>.</p>
+        <p>Set <var>prefixIndex</var> to <code><var>prefixIndex</var> + 2</code>.</p>
       </ol>
      <li data-md>
       <p>Let <var>result</var> be a new <code class="idl"><a data-link-type="idl" href="#dictdef-bluetoothdatafilterinit" id="ref-for-dictdef-bluetoothdatafilterinit⑧">BluetoothDataFilterInit</a></code> dictionary.</p>
